@@ -2,33 +2,51 @@
 
 Aplicación Android gratuita que funciona como asistente para mejorar la calidad de vida. A partir del peso, la altura, la edad y el sexo de la persona y, si existe, un informe de composición corporal, explica los resultados en lenguaje simple y ayuda a organizar la alimentación, las compras y el ejercicio.
 
-**Estado:** en desarrollo inicial. Todavía no hay una versión para instalar.
+**Estado:** versión 0.1.0 en prueba. Todavía no hay una versión publicada para instalar.
 
 ## Principios
 
-- **Todo queda en el teléfono.** Sin servidores, cuentas, anuncios ni telemetría. La aplicación no pedirá permiso de internet.
-- **Sin IA en el análisis.** Los resultados saldrán de fórmulas y reglas visibles, con su fuente.
-- **El usuario decide.** La exportación de datos será manual y las fotos, opcionales.
+- **Todo queda en el teléfono.** Sin servidores, cuentas, anuncios ni telemetría. La aplicación no pide permiso de internet.
+- **Sin IA en el análisis.** Los resultados salen de fórmulas y reglas visibles, con su fuente.
+- **El usuario decide.** La exportación de datos es manual y las fotos, opcionales.
 - **Lectura clara.** Textos cortos, botones grandes y navegación predecible.
 
-## Primera versión prevista
+## Qué incluye
 
-- [ ] Perfil: peso, altura, edad y sexo. Opcional: actividad, restricciones alimentarias, informe de composición corporal y foto de cuerpo completo
-- [ ] Carga de mediciones, manual o desde una foto del informe
-- [ ] Resultados explicados en lenguaje simple
-- [ ] Menús rotativos según alimentos aceptados y rechazados
-- [ ] Lista de compras con el motivo de cada producto
-- [ ] Seguimiento de peso, cintura, fotos y entrenamiento
+- Perfil: peso, altura, edad y sexo. Opcional: actividad, restricciones alimentarias, informe de composición corporal y foto de cuerpo completo
+- Carga de mediciones, manual o desde una foto del informe
+- Resultados explicados en lenguaje simple
+- Menús rotativos según alimentos aceptados y rechazados
+- Lista de compras con el motivo de cada producto
+- Seguimiento de peso, cintura, fotos y entrenamiento
+- Recordatorio de agua con alarma, frecuencia, cantidad y música a elección
+- Registro de sueño con promedio y recordatorio diario
 
-La foto de cuerpo completo solo servirá para comparar el progreso. No se estimará la grasa corporal con ella.
+La foto de cuerpo completo solo sirve para comparar el progreso. No se estima la grasa corporal con ella.
 
-## Tecnología prevista
+## Documentación
 
-Kotlin, Jetpack Compose y Room. El equipo de referencia es un Samsung Galaxy A12.
+- [Fórmulas, fuentes y reglas de seguridad](docs/formulas.md)
+- [Privacidad y permisos](docs/privacidad.md)
+- [Cómo probar](docs/probar.md)
+- [Cómo publicar una versión](docs/publicar.md)
+- [Licencias de terceros](docs/licencias.md)
+
+## Tecnología
+
+Kotlin, Jetpack Compose y Room, para Android 8 o posterior. El equipo de referencia es un Samsung Galaxy A12.
+
+| Carpeta | Contenido |
+|---|---|
+| `core` | Fórmulas, reglas de seguridad, menús y lector de números. Kotlin puro, sin Android |
+| `app` | Pantallas, base de datos local, lectura de fotos y alarmas |
+| `tools` | Generador de la tabla de alimentos |
+
+Los textos están en `app/src/main/res/values/strings.xml`. Para agregar portugués, copia ese archivo a `values-pt` y tradúcelo.
 
 ## Aviso de salud
 
-VidaLipe no diagnostica, no trata enfermedades y no reemplaza a un profesional de la salud. No calculará metas en caso de minoría de edad, embarazo, enfermedad renal o antecedentes de trastornos alimentarios.
+VidaLipe no diagnostica, no trata enfermedades y no reemplaza a un profesional de la salud. No calcula metas en caso de minoría de edad, embarazo, enfermedad renal o antecedentes de trastornos alimentarios.
 
 ## Contribuir
 

@@ -308,6 +308,11 @@ fun valueOf(field: Field, text: String): Double? = (InputRules.parse(field, text
 /** Por ejemplo: "2 rebanadas (60 g)", "120 g", "1,4 kg" o "10 g (2 cucharaditas)". */
 @Composable
 fun amountText(food: Food, grams: Int, units: Int?): String {
+    // En la leche y la bebida de soja, un gramo equivale casi a un mililitro.
+    if (food == Food.MILK || food == Food.SOY_DRINK) {
+        return if (grams >= 1000) stringResource(R.string.liters, (grams / 1000.0).text())
+        else stringResource(R.string.milliliters, grams)
+    }
     val weight = if (grams >= 1000) stringResource(R.string.kilograms, (grams / 1000.0).text())
     else stringResource(R.string.grams, grams)
     return when {

@@ -68,6 +68,18 @@ object MenuPlanner {
 
     private const val MIN_SCALE = 0.7
 
+    /** Alimentos distintos por semana en cada grupo. Mantiene la lista de compras corta y variada a la vez. */
+    private val weeklyVariety: Map<FoodRole, Int> = mapOf(
+        FoodRole.GRAIN to 2,
+        FoodRole.STARCH to 3,
+        FoodRole.PROTEIN to 6,
+        FoodRole.DAIRY to 2,
+        FoodRole.VEGETABLE to 7,
+        FoodRole.FRUIT to 4,
+        FoodRole.FAT to 1,
+        FoodRole.SNACK to 1,
+    )
+
     /** [rotation] cambia el menú: el mismo número da siempre el mismo resultado. */
     fun plan(target: EnergyTarget, preferences: FoodPreferences, rotation: Int): MenuResult {
         val missing = pattern.values.flatten().toSet().filter { role -> resolve(role, preferences) == null }.toSet()
@@ -114,6 +126,7 @@ object MenuPlanner {
     /** Elige el alimento menos usado y evita repetir en el mismo día y en días seguidos. */
     private class Picker(private val preferences: FoodPreferences, private val rotation: Int) {
         private val uses = mutableMapOf<Food, Int>()
+        private val pools = mutableMapOf<FoodRole, List<Food>>()
         private var today = mutableSetOf<Food>()
         private var yesterday = setOf<Food>()
 
@@ -123,18 +136,33 @@ object MenuPlanner {
         }
 
         fun pick(role: FoodRole): Food {
-            val options = Food.entries.filter { it.role == role && preferences.allows(it) }
+            val options = pools.getOrPut(role) { weeklyPool(role) }
             val food = options.minWith(
                 compareBy<Food> { it in today }
                     // Un alimento aceptado puede aparecer el triple que uno sin marcar.
                     .thenBy { uses.getOrDefault(it, 0) / (if (it in preferences.accepted) 3 else 1) }
                     .thenBy { it in yesterday }
                     .thenBy { it !in preferences.accepted }
-                    .thenBy { (options.indexOf(it) - rotation).mod(options.size) },
+                    .thenBy { options.indexOf(it) },
             )
             today += food
             uses.merge(food, 1, Int::plus)
             return food
+        }
+
+        /** Alimentos de esta semana: primero los aceptados. Cada semana empieza donde terminó la anterior. */
+        private fun weeklyPool(role: FoodRole): List<Food> {
+            val size = weeklyVariety.getValue(role)
+            val (accepted, others) = Food.entries
+                .filter { it.role == role && preferences.allows(it) }
+                .partition { it in preferences.accepted }
+            return (accepted.rotated(size) + others.rotated(size)).take(size)
+        }
+
+        private fun List<Food>.rotated(size: Int): List<Food> {
+            if (isEmpty()) return this
+            val start = (rotation.toLong() * size).mod(this.size)
+            return drop(start) + take(start)
         }
     }
 }

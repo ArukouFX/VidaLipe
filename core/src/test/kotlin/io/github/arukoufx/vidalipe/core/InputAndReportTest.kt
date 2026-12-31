@@ -57,6 +57,25 @@ class InputAndReportTest {
         assertTrue(found.values.none { it.isUncertain })
     }
 
+    /** Texto real que devolvió Tesseract con el modelo incluido y una imagen inventada, inclinada y con ruido. */
+    @Test fun `lee la salida real del OCR con rangos de referencia`() {
+        val found = ReportParser.parse(
+            """
+            INFORME DE EJEMPLO E
+            Persona ficticia Fecha 12/03/2026 E
+            Peso 70,4 kg 45,0 - 61,0 |
+            Masa grasa 21,8 kg 9,8 - 15,6 |
+            Porcentaje de grasa corporal 31,0 % 18,0 - 28,0 |
+            Masa muscular esquelética 25,3 kg 20,1 - 24,6 |
+            Agua corporal total 49,8 % 45,0 - 60,0 |
+            Grasa visceral 8 1-9
+            Metabolismo basal 1345 kcal 1250 - 1450
+            """.trimIndent(),
+        )
+        assertEquals(listOf(70.4, 31.0, 25.3, 49.8, 8.0, 1345.0), found.values.map { it.value })
+        assertTrue(found.values.none { it.isUncertain })
+    }
+
     @Test fun `lee un informe ficticio en portugues`() {
         val found = ReportParser.parse("Peso 82,1 kg\nGordura corporal 27,5 %\nMassa muscular 34,0 kg\nGordura visceral 9\nTMB 1650 kcal")
         assertEquals(listOf(82.1, 27.5, 34.0, 9.0, 1650.0), found.values.map { it.value })

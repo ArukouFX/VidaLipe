@@ -37,6 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAlarmManager
 import java.io.File
 import java.time.LocalDateTime
 import java.util.zip.ZipEntry
@@ -106,6 +107,7 @@ class StorageTest {
             zip("datos.json" to "{\"version\":99}"),
             zip("datos.json" to VALID.replace("\"alturaCm\":160", "\"alturaCm\":16000")),
             zip("datos.json" to VALID.replace("FEMALE", "OTRO")),
+            zip("datos.json" to VALID.replace("\"pesoKg\":70", "\"cinturaCm\":80")),
         )
         broken.forEach { bytes ->
             val file = File(app.cacheDir, "rota.zip").apply { writeBytes(bytes) }
@@ -160,6 +162,7 @@ class StorageTest {
 
     @Test fun `programa y cancela las alarmas`() {
         val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
         val now = LocalDateTime.of(2026, 5, 4, 9, 0)
         Reminders.schedule(app, ReminderEntity(waterEnabled = true, sleepReminderMinute = 600), now)
         assertEquals(2, alarms.scheduledAlarms.size)
@@ -170,7 +173,7 @@ class StorageTest {
 
     private companion object {
         const val VALID = """{"version":1,"perfil":{"edad":40,"fechaEdad":20000,"sexo":"FEMALE","alturaCm":160,
-            "condiciones":[],"restricciones":[],"objetivo":"MAINTAIN","menu":0},"mediciones":[],"alimentos":[],
+            "condiciones":[],"restricciones":[],"objetivo":"MAINTAIN","menu":0},"mediciones":[{"dia":20000,"pesoKg":70}],"alimentos":[],
             "entrenamientos":[],"fotos":[],"comprasPropias":[],"sueno":[]}"""
     }
 }

@@ -81,6 +81,8 @@ object Backup {
                 }
             }
             val snapshot = fromJson(JSONObject(json ?: throw InvalidBackupException()))
+            // Los cálculos necesitan al menos un peso.
+            require(snapshot.profile == null || snapshot.measurements.any { it.weightKg != null })
             return snapshot.copy(
                 photos = snapshot.photos.map { it.copy(fileName = images[it.fileName] ?: throw InvalidBackupException()) },
             )

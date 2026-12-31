@@ -237,6 +237,7 @@
     <string name="shopping_intro">Para el menú de esta semana. Revisa primero lo que ya tienes en casa.</string>
     <string name="shopping_done">%1$d de %2$d comprados</string>
     <string name="shopping_why">%1$s Se usa en: %2$s.</string>
+    <string name="shopping_times">%1$d comidas</string>
     <string name="shopping_liked">Lo marcaste como «Me gusta».</string>
     <string name="shopping_day_meal">%1$s (%2$s)</string>
     <string name="reason_energy">Aporta energía.</string>
@@ -262,7 +263,7 @@
     <string name="tracking_records">Registros</string>
     <string name="tracking_no_trend">En tu caso, la app guarda los registros pero no muestra cambios corporales. Puedes verlos con tu profesional.</string>
     <string name="tracking_first">Agrega otra medición para ver el gráfico.</string>
-    <string name="tracking_change">Cambio desde el %1$s: %2$s %3$s</string>
+    <string name="tracking_change">Cambio desde el %1$s: %2$s\u00A0%3$s</string>
     <string name="tracking_chart">Gráfico de %1$s. Primer registro: %2$s. Último registro: %3$s.</string>
     <string name="tracking_variation">El peso puede cambiar hasta 2 kg en un día por el agua y la comida.</string>
     <string name="unit_kg">kg</string>
@@ -416,9 +417,10 @@
     <string name="error_camera">No se encontró una app de cámara. Usa una foto guardada.</string>
     <string name="percent_value">%1$s %%</string>
     <string name="kcal_value">%1$d kcal</string>
-    <string name="record_value">%1$s %2$s</string>
+    <string name="record_value">%1$s\u00A0%2$s</string>
     <string name="photo_record">Foto</string>
     <string name="shopping_item">%1$s: %2$s</string>
+    <string name="delete_only_weight">Es tu único registro con peso y la app lo necesita. Agrega otra medición antes de borrarlo.</string>
     <string name="delete_measurement_text">Se borra la medición completa de ese día, con todos sus datos. No se puede deshacer.</string>
     <string name="report_name_fat">Grasa corporal</string>
     <string name="report_name_muscle">Masa muscular</string>
@@ -427,8 +429,10 @@
     <string name="report_name_resting">Metabolismo basal</string>
 
     <!-- Cantidades -->
-    <string name="grams">%1$d g</string>
-    <string name="kilograms">%1$s kg</string>
+    <string name="grams">%1$d g</string>
+    <string name="milliliters">%1$d ml</string>
+    <string name="liters">%1$s litros</string>
+    <string name="kilograms">%1$s kg</string>
     <string name="amount_with_detail">%1$s (%2$s)</string>
     <plurals name="units">
         <item quantity="one">%1$d unidad</item>

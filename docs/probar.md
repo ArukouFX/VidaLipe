@@ -1,0 +1,55 @@
+# Cómo probar VidaLipe
+
+Usa siempre un perfil ficticio.
+
+## Pruebas automáticas
+
+Necesitas JDK 17 o posterior y el SDK de Android (lo instala Android Studio).
+
+```
+./gradlew :core:test                 # fórmulas, seguridad, menús, agua, sueño y lector de informes
+./gradlew :app:testDebugUnitTest     # permisos, copias, alarmas, contraste y recorrido por las pantallas
+./gradlew :app:lintDebug             # revisión del código de Android
+```
+
+El recorrido guarda imágenes de cada pantalla, a 720 x 1600, en `app/build/capturas`.
+
+## Instalar en el teléfono
+
+```
+./gradlew :app:assemblePrueba
+```
+
+Copia `app/build/outputs/apk/prueba/app-prueba.apk` al teléfono, ábrelo y acepta instalarlo. Esta variante está optimizada como la versión final, pero se instala aparte, con sus propios datos.
+
+## Lista de prueba en el Galaxy A12
+
+**Fluidez**
+- [ ] La app abre en pocos segundos.
+- [ ] «Mis alimentos» y «Lista de compras» se desplazan sin saltos.
+- [ ] Con la letra más grande del teléfono no se corta ningún texto.
+
+**Privacidad**
+- [ ] En los ajustes del teléfono, la app no tiene acceso a internet.
+- [ ] En modo avión todo funciona.
+
+**Informe por foto**
+- [ ] «Leer informe con la cámara» propone números y pide compararlos.
+- [ ] No deja guardar sin confirmar la comparación.
+- [ ] Una foto sin números muestra un mensaje y permite cargar a mano.
+
+**Alarma de agua**
+- [ ] Suena y vibra a la hora elegida con la pantalla bloqueada.
+- [ ] Usa la música elegida.
+- [ ] «Detener» y «Avisar en 10 minutos» funcionan.
+- [ ] Sigue sonando a su hora después de reiniciar el teléfono y desbloquearlo.
+- [ ] Al día siguiente vuelve a sonar. Si no, quita a VidaLipe de las apps suspendidas en *Batería*.
+
+**Sueño**
+- [ ] El recordatorio llega cerca de la hora elegida.
+- [ ] Una noche de 23:00 a 7:00 muestra 8 h.
+
+**Copia**
+- [ ] «Crear copia» guarda un archivo ZIP.
+- [ ] «Borrar todos mis datos» vuelve a la bienvenida.
+- [ ] «Elegir copia» recupera los datos y las fotos.

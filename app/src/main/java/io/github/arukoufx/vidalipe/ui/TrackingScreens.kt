@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -119,7 +120,17 @@ fun MetricScreen(metric: Metric, state: AppState, viewModel: AppViewModel, open:
             ) { toDelete = row.id }
         }
     }
-    if (toDelete != 0L) {
+    // Los cálculos necesitan un peso: el único registro con peso no se puede borrar.
+    val isOnlyWeight = state.stored.measurements.filter { it.weightKg != null }.singleOrNull()?.id == toDelete
+    if (toDelete != 0L && isOnlyWeight) {
+        AlertDialog(
+            onDismissRequest = { toDelete = 0L },
+            text = { Body(stringResource(R.string.delete_only_weight)) },
+            confirmButton = {
+                TextButton({ toDelete = 0L }, Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.close)) }
+            },
+        )
+    } else if (toDelete != 0L) {
         ConfirmDialog(
             stringResource(R.string.delete_record_title), stringResource(R.string.delete_measurement_text),
             stringResource(R.string.delete), { toDelete = 0L },

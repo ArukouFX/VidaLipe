@@ -11,9 +11,12 @@ val signing = Properties().apply {
     rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
 }
 
+// Esquema de la base, para probar las migraciones de versiones futuras.
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+
 android {
     namespace = "io.github.arukoufx.vidalipe"
-    compileSdk = 36
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "io.github.arukoufx.vidalipe"
@@ -22,7 +25,11 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         // El Galaxy A12 usa Android de 32 bits en varias versiones: se incluyen las dos arquitecturas.
-        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
+        ndk {
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+            // Solo para emuladores de PC: ./gradlew assembleDebug -Pemulador
+            if (providers.gradleProperty("emulador").isPresent) abiFilters += "x86_64"
+        }
     }
 
     signingConfigs {

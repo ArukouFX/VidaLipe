@@ -2,9 +2,10 @@ package io.github.arukoufx.vidalipe
 
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -27,13 +28,19 @@ import java.io.File
 class ScreensTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
-    private fun wait(text: String) = rule.waitUntil(10_000) {
-        rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    private fun wait(text: String) = try {
+        rule.waitUntil(5_000) { rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    } catch (e: ComposeTimeoutException) {
+        shot("error")
+        throw AssertionError("No apareció: $text", e)
     }
 
     private fun tap(text: String) {
         wait(text)
-        rule.onAllNodes(hasText(text)).onFirst().performScrollTo().performClick()
+        val node = rule.onAllNodes(hasText(text)).onFirst()
+        // Los diálogos no se desplazan.
+        runCatching { node.performScrollTo() }
+        node.performClick()
         rule.waitForIdle()
     }
 

@@ -10,9 +10,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -54,7 +54,15 @@ private fun AppContent(state: AppState, viewModel: AppViewModel) {
     var welcomed by rememberSaveable { mutableStateOf(false) }
     var stack by rememberSaveable { mutableStateOf(listOf(Screen.HOME.name)) }
     val open = { screen: Screen -> stack = stack + screen.name }
-    val back = { if (stack.size > 1) stack = stack.dropLast(1) }
+    // Al volver, cada pantalla conserva su posición. Al salir de una, su contenido se descarta.
+    val saved = rememberSaveableStateHolder()
+    val keyOf = { index: Int -> "$index-${stack[index]}" }
+    val back = {
+        if (stack.size > 1) {
+            saved.removeState(keyOf(stack.lastIndex))
+            stack = stack.dropLast(1)
+        }
+    }
 
     val profile = state.stored.profile
     when {
@@ -75,7 +83,7 @@ private fun AppContent(state: AppState, viewModel: AppViewModel) {
     }
 
     BackHandler(stack.size > 1) { back() }
-    key(stack.size) {
+    saved.SaveableStateProvider(keyOf(stack.lastIndex)) {
         when (Screen.valueOf(stack.last())) {
             Screen.HOME -> HomeScreen(state, open)
             Screen.MEASURE -> MeasureScreen(state, viewModel, back)
@@ -95,12 +103,12 @@ private fun AppContent(state: AppState, viewModel: AppViewModel) {
                 viewModel.updateProfile { value }
                 back()
             }
-            Screen.HEALTH -> HealthScreen(profile?.conditions, back) {
+            Screen.HEALTH -> HealthScreen(profile.conditions, back) {
                 viewModel.updateProfile { copy(conditions = it) }
                 back()
             }
-            Screen.ACTIVITY -> ActivityScreen(checkNotNull(profile), viewModel, back)
-            Screen.RESTRICTIONS -> RestrictionsScreen(checkNotNull(profile), viewModel, back)
+            Screen.ACTIVITY -> ActivityScreen(profile, viewModel, back)
+            Screen.RESTRICTIONS -> RestrictionsScreen(profile, viewModel, back)
             Screen.COLORS -> ColorsScreen(viewModel, back)
             Screen.DATA -> DataScreen(viewModel, back)
             Screen.SOURCES -> SourcesScreen(back)

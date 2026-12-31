@@ -191,9 +191,9 @@ fun ShoppingScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit)
 @Composable
 private fun reasonText(state: AppState, item: ShoppingItem): String {
     val monday = WorkoutTracking.weekStart(state.today)
-    val uses = item.uses.map {
+    val uses = if (item.uses.size > 3) stringResource(R.string.shopping_times, item.uses.size) else item.uses.map {
         stringResource(
-            R.string.shopping_day_meal, weekdayText(monday + it.dayIndex), stringResource(it.meal.label()).lowercase(),
+            R.string.shopping_day_meal, weekdayText(monday + it.dayIndex).lowercase(), stringResource(it.meal.label()).lowercase(),
         )
     }.joinToString(", ")
     val why = stringResource(R.string.shopping_why, stringResource(item.food.role.reason()), uses)

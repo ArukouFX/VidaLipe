@@ -105,6 +105,18 @@ class MenuTest {
         assertTrue(list.single { it.food == Food.LENTILS }.isAccepted)
     }
 
+    @Test fun `la lista de compras es corta`() {
+        for (rotation in 0..20) {
+            val count = ShoppingList.from(days(rotation = rotation), FoodPreferences()).size
+            assertTrue("$count productos", count <= 26)
+        }
+    }
+
+    @Test fun `con el paso de las semanas aparecen todos los alimentos permitidos`() {
+        val used = (0..60).flatMap { days(rotation = it) }.flatMap { it.portions }.map { it.food }.toSet()
+        assertEquals(Food.entries.toSet(), used)
+    }
+
     @Test fun `la harina con gluten y los frutos secos estan etiquetados`() {
         listOf(Food.OATS, Food.WHOLE_BREAD, Food.WHITE_BREAD, Food.PASTA, Food.WHOLE_PASTA).forEach { assertTrue(FoodTag.GLUTEN in it.tags) }
         listOf(Food.ALMONDS, Food.WALNUTS, Food.PEANUTS).forEach { assertTrue(FoodTag.NUTS in it.tags) }
