@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="39dp"
+    android:height="36dp"
+    android:viewportWidth="52"
+    android:viewportHeight="48">
+    <!-- Símbolo de VidaLipe, igual que en el ícono de la app. Dos hojas que forman una V. -->
+    <group android:translateX="-28" android:translateY="-32">
+        <path
+            android:fillColor="#B56BFF"
+            android:pathData="M54,77 C52,59 45,43 31,35 C31,53 38,69 54,77 Z" />
+        <path
+            android:fillColor="#FF8A1F"
+            android:pathData="M54,77 C56,59 63,43 77,35 C77,53 70,69 54,77 Z" />
+    </group>
+</vector>
