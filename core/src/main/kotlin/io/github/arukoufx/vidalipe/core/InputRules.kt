@@ -13,6 +13,7 @@ enum class Field(val min: Double, val max: Double, val allowsDecimals: Boolean =
     WATER_PERCENT(20.0, 80.0),
     VISCERAL_FAT_LEVEL(1.0, 60.0),
     RESTING_KCAL(500.0, 4000.0, allowsDecimals = false),
+    WATER_LITERS(0.5, 4.0),
     WORKOUT_MINUTES(1.0, 600.0, allowsDecimals = false),
 }
 

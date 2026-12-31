@@ -1,0 +1,176 @@
+package io.github.arukoufx.vidalipe
+
+import android.app.AlarmManager
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import io.github.arukoufx.vidalipe.core.ActivityLevel
+import io.github.arukoufx.vidalipe.core.BlockReason
+import io.github.arukoufx.vidalipe.core.Condition
+import io.github.arukoufx.vidalipe.core.Food
+import io.github.arukoufx.vidalipe.core.Intensity
+import io.github.arukoufx.vidalipe.core.MenuResult
+import io.github.arukoufx.vidalipe.core.Restriction
+import io.github.arukoufx.vidalipe.core.Results
+import io.github.arukoufx.vidalipe.core.Sex
+import io.github.arukoufx.vidalipe.core.WorkoutType
+import io.github.arukoufx.vidalipe.data.InvalidBackupException
+import io.github.arukoufx.vidalipe.data.MeasurementEntity
+import io.github.arukoufx.vidalipe.data.ProfileEntity
+import io.github.arukoufx.vidalipe.data.ReminderEntity
+import io.github.arukoufx.vidalipe.data.Repository
+import io.github.arukoufx.vidalipe.data.ShoppingCustomEntity
+import io.github.arukoufx.vidalipe.data.SleepEntity
+import io.github.arukoufx.vidalipe.data.VidaDatabase
+import io.github.arukoufx.vidalipe.data.WorkoutEntity
+import io.github.arukoufx.vidalipe.reminders.Reminders
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.io.File
+import java.time.LocalDateTime
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+/** Todos los datos son inventados. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class StorageTest {
+    private val app = ApplicationProvider.getApplicationContext<VidaApp>()
+    private val database = Room.inMemoryDatabaseBuilder(app, VidaDatabase::class.java).build()
+    private val repository = Repository(app, database)
+    private val dao = repository.dao
+    private val profile = ProfileEntity(
+        recordedAge = 40, recordedAgeDay = 20_000, sex = Sex.FEMALE, heightCm = 160.0,
+        activity = ActivityLevel.ACTIVE, conditions = emptySet(), restrictions = setOf(Restriction.NO_NUTS),
+    )
+
+    @After fun close() = database.close()
+
+    private fun fill() = runBlocking {
+        dao.save(profile)
+        dao.insert(MeasurementEntity(epochDay = 20_000, weightKg = 70.5, waistCm = 80.0, bodyFatPercent = 30.0))
+        repository.setPreference(Food.LENTILS, true)
+        repository.setPreference(Food.PORK, false)
+        dao.insert(WorkoutEntity(epochDay = 20_001, type = WorkoutType.WALK, minutes = 30, intensity = Intensity.MODERATE))
+        dao.save(ShoppingCustomEntity(name = "Jabón"))
+        dao.save(SleepEntity(20_001, 23 * 60, 7 * 60))
+        repository.saveReminders(ReminderEntity(waterEnabled = true, waterDailyMl = 1600, sleepReminderMinute = 540))
+        val image = File(app.cacheDir, "prueba.jpg")
+        image.outputStream().use { Bitmap.createBitmap(40, 60, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        repository.addPhoto(Uri.fromFile(image), 20_002)
+    }
+
+    private suspend fun everything() = listOf(
+        dao.profile().first(),
+        dao.measurements().first().map { it.copy(id = 0) },
+        dao.foodPreferences().first().toSet(),
+        dao.workouts().first().map { it.copy(id = 0) },
+        dao.shoppingCustom().first().map { it.copy(id = 0) },
+        dao.sleep().first(),
+        dao.reminders().first(),
+        dao.photos().first().map { it.epochDay },
+    )
+
+    @Test fun `la copia conserva todos los datos y las fotos`() = runBlocking {
+        fill()
+        val before = everything()
+        val file = File(app.cacheDir, "copia.zip")
+        repository.export(Uri.fromFile(file))
+        repository.deleteEverything()
+        assertNull(dao.profile().first())
+        assertTrue(repository.photos.names().isEmpty())
+
+        repository.import(Uri.fromFile(file))
+        assertEquals(before, everything())
+        assertNotNull(repository.photos.load(dao.photos().first().single().fileName, 100))
+    }
+
+    @Test fun `una copia danada no cambia nada`() = runBlocking {
+        fill()
+        val before = everything()
+        val photos = repository.photos.names()
+        val broken = listOf(
+            "no es un zip".toByteArray(),
+            zip("datos.json" to "{}"),
+            zip("datos.json" to "{\"version\":99}"),
+            zip("datos.json" to VALID.replace("\"alturaCm\":160", "\"alturaCm\":16000")),
+            zip("datos.json" to VALID.replace("FEMALE", "OTRO")),
+        )
+        broken.forEach { bytes ->
+            val file = File(app.cacheDir, "rota.zip").apply { writeBytes(bytes) }
+            val error = runCatching { repository.import(Uri.fromFile(file)) }.exceptionOrNull()
+            assertTrue("$error", error is InvalidBackupException)
+        }
+        assertEquals(before, everything())
+        assertEquals(photos, repository.photos.names())
+
+        val good = File(app.cacheDir, "buena.zip").apply { writeBytes(zip("datos.json" to VALID)) }
+        repository.import(Uri.fromFile(good))
+        assertEquals(40, dao.profile().first()?.recordedAge)
+    }
+
+    private fun zip(vararg entries: Pair<String, String>): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            entries.forEach { (name, text) ->
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(text.toByteArray())
+            }
+        }
+        return out.toByteArray()
+    }
+
+    @Test fun `el estado une perfil, resultados, menu y compras`() {
+        val stored = Stored(profile, listOf(MeasurementEntity(epochDay = 20_000, weightKg = 70.0)))
+        val state = AppState.from(stored, 20_001)
+        assertTrue(state.results is Results.Ready)
+        assertEquals(7, (state.menu as MenuResult.Ready).days.size)
+        assertTrue(state.shopping.isNotEmpty())
+        assertTrue(state.shopping.none { it.food == Food.PEANUTS })
+    }
+
+    @Test fun `una condicion de seguridad deja sin menu ni compras`() {
+        val stored = Stored(
+            profile.copy(conditions = setOf(Condition.KIDNEY_DISEASE)),
+            listOf(MeasurementEntity(epochDay = 20_000, weightKg = 70.0)),
+        )
+        val state = AppState.from(stored, 20_001)
+        assertEquals(Results.Blocked(listOf(BlockReason.KIDNEY_DISEASE)), state.results)
+        assertNull(state.menu)
+        assertTrue(state.shopping.isEmpty())
+    }
+
+    @Test fun `el menu cambia solo cada lunes`() {
+        val stored = Stored(profile, listOf(MeasurementEntity(epochDay = 20_000, weightKg = 70.0)))
+        val monday = java.time.LocalDate.of(2026, 1, 5).toEpochDay()
+        assertEquals(AppState.from(stored, monday).menu, AppState.from(stored, monday + 6).menu)
+        assertTrue(AppState.from(stored, monday).menu != AppState.from(stored, monday + 7).menu)
+    }
+
+    @Test fun `programa y cancela las alarmas`() {
+        val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
+        val now = LocalDateTime.of(2026, 5, 4, 9, 0)
+        Reminders.schedule(app, ReminderEntity(waterEnabled = true, sleepReminderMinute = 600), now)
+        assertEquals(2, alarms.scheduledAlarms.size)
+        assertEquals("la alarma de agua es de tipo despertador", 1, alarms.scheduledAlarms.count { it.alarmClockInfo != null })
+        Reminders.schedule(app, ReminderEntity(), now)
+        assertEquals(0, alarms.scheduledAlarms.size)
+    }
+
+    private companion object {
+        const val VALID = """{"version":1,"perfil":{"edad":40,"fechaEdad":20000,"sexo":"FEMALE","alturaCm":160,
+            "condiciones":[],"restricciones":[],"objetivo":"MAINTAIN","menu":0},"mediciones":[],"alimentos":[],
+            "entrenamientos":[],"fotos":[],"comprasPropias":[],"sueno":[]}"""
+    }
+}

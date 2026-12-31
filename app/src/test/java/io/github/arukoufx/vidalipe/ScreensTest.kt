@@ -1,0 +1,167 @@
+package io.github.arukoufx.vidalipe
+
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+
+/**
+ * Recorre la app con un perfil inventado, en el tamaño del Galaxy A12 (720 x 1600).
+ * Las imágenes quedan en app/build/capturas.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "es-w360dp-h800dp-xhdpi")
+class ScreensTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    private fun wait(text: String) = rule.waitUntil(10_000) {
+        rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun tap(text: String) {
+        wait(text)
+        rule.onAllNodes(hasText(text)).onFirst().performScrollTo().performClick()
+        rule.waitForIdle()
+    }
+
+    private fun type(label: String, value: String) =
+        rule.onNodeWithText(label).performScrollTo().performTextInput(value)
+
+    private fun shot(name: String) {
+        rule.waitForIdle()
+        val folder = File("build/capturas").apply { mkdirs() }
+        File(folder, "$name.png").outputStream().use {
+            rule.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    private fun enter(age: String = "40") {
+        shot("01-bienvenida")
+        tap("Empezar")
+        type("Edad (años)", age)
+        type("Altura (cm)", "160")
+        type("Peso (kg)", "70")
+        tap("Femenino")
+        shot("02-datos")
+        tap("Continuar")
+        wait("Preguntas de seguridad")
+    }
+
+    @Test fun `recorrido completo`() {
+        enter()
+        tap("Guardar")
+        wait("Marca al menos una opción.")
+        shot("03-seguridad")
+        tap("Ninguna de estas")
+        tap("Guardar")
+        wait("Agregar medición")
+        shot("04-inicio")
+
+        tap("Mis resultados")
+        wait("27,3")
+        shot("05-resultados")
+        tap("Volver")
+        tap("Menú de la semana")
+        wait("Desayuno")
+        shot("06-menu")
+        tap("Volver")
+        tap("Lista de compras")
+        wait("comprados")
+        shot("07-compras")
+        tap("Volver")
+
+        tap("Agregar medición")
+        type("Peso (kg)", "69,2")
+        type("Cintura (cm)", "80")
+        shot("08-medicion")
+        tap("Guardar")
+        wait("Listo. Quedó guardado")
+        tap("Cerrar")
+
+        tap("Seguimiento")
+        shot("09-seguimiento")
+        tap("Peso")
+        wait("Cambio desde")
+        shot("10-peso")
+        tap("Volver")
+        tap("Ejercicio")
+        shot("11-ejercicio")
+        tap("Volver")
+        tap("Fotos")
+        wait("Son opcionales")
+        tap("Volver")
+        tap("Volver")
+
+        tap("Recordatorio de agua")
+        wait("1,6 litros")
+        shot("12-agua")
+        tap("Volver")
+        tap("Sueño")
+        wait("Todavía no hay noches")
+        shot("13-sueno")
+        tap("Volver")
+        tap("Perfil y ajustes")
+        shot("14-perfil")
+        tap("Colores")
+        tap("Suaves")
+        tap("Volver")
+        tap("Volver")
+        shot("15-inicio-suave")
+    }
+
+    @Test fun `con enfermedad renal no hay metas, menu ni cantidad de agua`() {
+        enter()
+        tap("Enfermedad renal")
+        tap("Guardar")
+        tap("Mis resultados")
+        wait("Consulta con un profesional")
+        rule.onNodeWithText("kcal", substring = true).assertDoesNotExist()
+        shot("20-derivacion")
+        tap("Volver")
+        tap("Menú de la semana")
+        wait("Consulta con un profesional")
+        tap("Volver")
+        tap("Recordatorio de agua")
+        wait("la app no sugiere una cantidad")
+        rule.onNodeWithText("Usar esta cantidad").assertDoesNotExist()
+    }
+
+    @Test fun `una persona menor no recibe resultados ni fotos de cuerpo`() {
+        enter(age = "16")
+        tap("Ninguna de estas")
+        tap("Guardar")
+        tap("Mis resultados")
+        wait("Antes de los 18 años")
+        tap("Volver")
+        tap("Seguimiento")
+        tap("Fotos")
+        wait("esta sección no está disponible")
+        rule.onNodeWithText("Tomar foto").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(fontScale = 1.6f)
+    fun `con letra muy grande`() {
+        enter()
+        tap("Ninguna de estas")
+        tap("Guardar")
+        wait("Agregar medición")
+        shot("30-letra-grande-inicio")
+        tap("Mis resultados")
+        wait("27,3")
+        shot("31-letra-grande-resultados")
+    }
+}

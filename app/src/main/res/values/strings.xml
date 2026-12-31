@@ -1,0 +1,517 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Idioma principal: español neutro. Para portugués, copiar este archivo a values-pt y traducirlo. -->
+<resources>
+    <string name="app_name" translatable="false">VidaLipe</string>
+    <string name="language_tag">es</string>
+    <string name="date_pattern">d MMM yyyy</string>
+
+    <!-- Generales -->
+    <string name="back">Volver</string>
+    <string name="cancel">Cancelar</string>
+    <string name="save">Guardar</string>
+    <string name="next">Continuar</string>
+    <string name="delete">Borrar</string>
+    <string name="close">Cerrar</string>
+    <string name="source">Fuente: %1$s</string>
+    <string name="notice_saved">Listo. Quedó guardado en tu teléfono.</string>
+    <string name="notice_exported">Listo. La copia quedó en el lugar que elegiste.</string>
+    <string name="notice_imported">Listo. Se cargaron los datos de la copia.</string>
+    <string name="notice_deleted">Listo. Se borraron todos los datos de la app.</string>
+    <string name="error_generic">No se pudo completar. Tus datos anteriores siguen guardados.</string>
+    <string name="error_photo">No se pudo usar esa foto. Prueba con otra.</string>
+    <string name="error_export">No se pudo crear la copia. Prueba con otra carpeta.</string>
+    <string name="error_import">Ese archivo no es una copia válida de VidaLipe. No se cambió nada.</string>
+    <string name="error_required">Falta este dato.</string>
+    <string name="error_number">Escribe solo números. Por ejemplo: 70 o 70,5.</string>
+    <string name="error_whole_number">Escribe un número sin decimales.</string>
+    <string name="error_range">Escribe un número entre %1$s y %2$s.</string>
+
+    <!-- Origen de los datos -->
+    <string name="origin_measured">Medido por ti</string>
+    <string name="origin_reported">Dato de tu informe</string>
+    <string name="origin_calculated">Calculado con tus medidas</string>
+    <string name="origin_estimated">Estimación</string>
+
+    <!-- Bienvenida -->
+    <string name="welcome_title">Te damos la bienvenida a VidaLipe</string>
+    <string name="welcome_what">VidaLipe explica tus medidas en palabras simples y te ayuda a organizar comidas, compras y ejercicio.</string>
+    <string name="welcome_privacy_title">Tus datos quedan aquí</string>
+    <string name="welcome_privacy">La app no usa internet. Todo se guarda solo en este teléfono.</string>
+    <string name="welcome_health_title">Es una guía, no un diagnóstico</string>
+    <string name="welcome_health">VidaLipe no reemplaza a un profesional de la salud. Si te sientes mal, consulta.</string>
+    <string name="welcome_start">Empezar</string>
+
+    <!-- Inicio -->
+    <string name="home_measure">Agregar medición</string>
+    <string name="home_measure_none">Peso, cintura o informe</string>
+    <string name="home_measure_last">Último peso: %1$s kg, %2$s</string>
+    <string name="home_results">Mis resultados</string>
+    <string name="home_results_detail">Qué significan tus medidas</string>
+    <string name="home_menu">Menú de la semana</string>
+    <string name="home_menu_detail">Cuatro comidas por día</string>
+    <string name="home_shopping">Lista de compras</string>
+    <string name="home_shopping_detail">Qué comprar y por qué</string>
+    <string name="home_tracking">Seguimiento</string>
+    <string name="home_tracking_detail">Peso, cintura, fotos y ejercicio</string>
+    <string name="home_profile">Perfil y ajustes</string>
+    <string name="home_profile_detail">Tus datos, colores y copias</string>
+    <string name="home_disclaimer">VidaLipe es una guía general. No diagnostica ni reemplaza a un profesional.</string>
+
+    <!-- Perfil -->
+    <string name="basics_title">Tus datos básicos</string>
+    <string name="basics_why">Las fórmulas necesitan estos cuatro datos.</string>
+    <string name="basics_edit_note">Para cambiar tu peso, usa «Agregar medición».</string>
+    <string name="basics_sex">Sexo</string>
+    <string name="basics_sex_help">Las fórmulas publicadas solo tienen estas dos opciones.</string>
+    <string name="sex_female">Femenino</string>
+    <string name="sex_male">Masculino</string>
+    <string name="field_age">Edad (años)</string>
+    <string name="field_height">Altura (cm)</string>
+    <string name="height_help">En centímetros. Por ejemplo: 165.</string>
+    <string name="field_weight">Peso (kg)</string>
+    <string name="field_waist">Cintura (cm)</string>
+    <string name="field_body_fat" formatted="false">Grasa corporal (%)</string>
+    <string name="field_muscle">Masa muscular (kg)</string>
+    <string name="field_water" formatted="false">Agua corporal (%)</string>
+    <string name="field_visceral">Grasa visceral (nivel)</string>
+    <string name="field_resting">Metabolismo basal (kcal)</string>
+    <string name="field_minutes">Duración (minutos)</string>
+    <string name="health_title">Preguntas de seguridad</string>
+    <string name="health_why">En algunas situaciones, un cálculo general puede hacer daño. Marca lo que corresponda. La respuesta queda en tu teléfono.</string>
+    <string name="health_none">Ninguna de estas</string>
+    <string name="health_missing">Marca al menos una opción.</string>
+    <string name="condition_pregnancy">Embarazo o lactancia</string>
+    <string name="condition_kidney">Enfermedad renal</string>
+    <string name="condition_eating">Trastorno alimentario, ahora o en el pasado</string>
+    <string name="condition_medical_diet">Dieta indicada por un profesional, o insulina u otra medicación que exige cuidar las comidas</string>
+    <string name="activity_title">Nivel de actividad</string>
+    <string name="activity_why">Ayuda a estimar cuánta energía usas en el día.</string>
+    <string name="activity_light">Tranquilo</string>
+    <string name="activity_light_detail">Paso casi todo el día sentado o de pie, con poco movimiento.</string>
+    <string name="activity_active">Activo</string>
+    <string name="activity_active_detail">Me muevo bastante en el trabajo o hago ejercicio con regularidad.</string>
+    <string name="activity_vigorous">Muy activo</string>
+    <string name="activity_vigorous_detail">Hago trabajo físico fuerte o ejercicio intenso varias horas al día.</string>
+    <string name="activity_unknown">Prefiero no indicarlo</string>
+    <string name="restrictions_title">Restricciones alimentarias</string>
+    <string name="restrictions_why">El menú no usará los alimentos que correspondan.</string>
+    <string name="restrictions_warning">Si tienes alergia, revisa siempre la etiqueta de cada producto. La app no conoce marcas ni trazas.</string>
+    <string name="restriction_vegetarian">Vegetariana</string>
+    <string name="restriction_vegan">Vegana</string>
+    <string name="restriction_no_pork">Sin cerdo</string>
+    <string name="restriction_no_gluten">Sin gluten</string>
+    <string name="restriction_no_dairy">Sin leche ni derivados</string>
+    <string name="restriction_no_egg">Sin huevo</string>
+    <string name="restriction_no_fish">Sin pescado</string>
+    <string name="restriction_no_nuts">Sin maní ni frutos secos</string>
+    <string name="restriction_no_soy">Sin soja</string>
+    <string name="profile_title">Perfil y ajustes</string>
+    <string name="profile_basics">Datos básicos</string>
+    <string name="profile_basics_detail">%1$d años, %2$s cm</string>
+    <string name="profile_section_optional">Datos opcionales</string>
+    <string name="profile_section_app">La app</string>
+    <string name="profile_report">Informe de composición corporal</string>
+    <string name="profile_report_detail">Escríbelo o léelo de una foto</string>
+    <string name="profile_photo">Fotos de cuerpo completo</string>
+    <string name="profile_photo_detail">Solo para comparar tu progreso</string>
+    <string name="colors_title">Colores</string>
+    <string name="colors_neon">Neón</string>
+    <string name="colors_neon_detail">Violeta y naranja sobre fondo oscuro</string>
+    <string name="colors_soft">Suaves</string>
+    <string name="colors_soft_detail">Fondo claro y tonos apagados</string>
+    <string name="data_title">Copia y borrado de datos</string>
+    <string name="sources_title">Fuentes y licencias</string>
+
+    <!-- Medición -->
+    <string name="measure_title">Agregar medición</string>
+    <string name="measure_intro">Completa solo lo que tengas.</string>
+    <string name="measure_body">Con balanza y cinta</string>
+    <string name="measure_waist_help">Mide a mitad de camino entre la última costilla y la cadera, sin apretar.</string>
+    <string name="measure_report">Con informe de composición corporal</string>
+    <string name="measure_report_help">Escribe los números o léelos de una foto. La foto no se guarda.</string>
+    <string name="measure_camera">Leer informe con la cámara</string>
+    <string name="measure_gallery">Elegir foto del informe</string>
+    <string name="ocr_reading">Leyendo la foto en tu teléfono. Puede tardar hasta un minuto.</string>
+    <string name="ocr_failed">No se pudo leer la foto. Escribe los números a mano.</string>
+    <string name="ocr_nothing">No se encontraron números claros. Escríbelos a mano o prueba con una foto más derecha y con buena luz.</string>
+    <string name="ocr_done_title">Revisa cada número</string>
+    <string name="ocr_done">La lectura puede tener errores. Compara cada número con tu informe y corrígelo antes de guardar.</string>
+    <string name="ocr_check">Leído de la foto. Compáralo con tu informe.</string>
+    <string name="ocr_uncertain">Dudoso. También se leyó: %1$s.</string>
+    <string name="ocr_confirm">Comparé los números con mi informe</string>
+    <string name="ocr_confirm_missing">Falta confirmar que comparaste los números.</string>
+    <string name="measure_empty">Completa al menos un dato.</string>
+    <string name="measure_unusual_title">¿Es correcto el peso?</string>
+    <string name="measure_unusual">Antes registraste %1$s kg y ahora %2$s kg. Es un cambio grande en poco tiempo.</string>
+    <string name="measure_unusual_confirm">Sí, es correcto</string>
+
+    <!-- Resultados -->
+    <string name="results_title">Mis resultados</string>
+    <string name="results_with">Con tu peso de %1$s kg (%2$s) y tu altura de %3$s cm.</string>
+    <string name="blocked_title">Consulta con un profesional</string>
+    <string name="blocked_intro">La app no calcula metas ni menús en tu caso:</string>
+    <string name="blocked_outro">Un médico o nutricionista puede darte un plan seguro. Puedes seguir guardando tus registros.</string>
+    <string name="block_not_answered">Falta responder las preguntas de seguridad.</string>
+    <string name="block_under_18">Antes de los 18 años el cuerpo está creciendo y se usan otras tablas.</string>
+    <string name="block_pregnancy">En el embarazo y la lactancia, el cuerpo necesita otros cuidados.</string>
+    <string name="block_kidney">Con enfermedad renal, algunos alimentos comunes pueden hacer daño.</string>
+    <string name="block_eating">Con un trastorno alimentario, actual o pasado, los números pueden hacer daño. Mereces un acompañamiento cercano.</string>
+    <string name="block_medical_diet">Tu plan de comidas debe seguir la indicación de tu profesional.</string>
+    <string name="referral_title">Conviene consultar</string>
+    <string name="referral_underweight">Tu peso está por debajo de la referencia para tu altura. Un profesional puede buscar la causa.</string>
+    <string name="referral_high_bmi">Con un IMC de 35 o más, conviene un plan con acompañamiento profesional.</string>
+    <string name="referral_high_waist" formatted="false">Tu cintura supera el 60 % de tu altura. Un control médico puede ayudarte.</string>
+    <string name="bmi_title">Índice de masa corporal (IMC)</string>
+    <string name="bmi_underweight">Está por debajo de la referencia para personas adultas (18,5 a 24,9).</string>
+    <string name="bmi_reference">Está dentro de la referencia para personas adultas (18,5 a 24,9).</string>
+    <string name="bmi_overweight">Está por encima de la referencia (18,5 a 24,9). La OMS llama «sobrepeso» al rango de 25 a 29,9.</string>
+    <string name="bmi_obesity">Está por encima de la referencia (18,5 a 24,9). La OMS llama «obesidad» al rango desde 30.</string>
+    <string name="bmi_limits">El IMC compara peso y altura. No distingue músculo de grasa y es menos preciso en personas mayores o muy musculosas.</string>
+    <string name="waist_title">Cintura y altura</string>
+    <string name="waist_value">%1$d %% de tu altura</string>
+    <string name="waist_below" formatted="false">Está por debajo del rango de referencia (40 a 49 %).</string>
+    <string name="waist_reference" formatted="false">Está dentro del rango de referencia (40 a 49 %).</string>
+    <string name="waist_increased" formatted="false">Está por encima del rango de referencia (40 a 49 %). De 50 a 59 %, aumenta el riesgo para el corazón y la diabetes.</string>
+    <string name="waist_high" formatted="false">Está por encima del rango de referencia (40 a 49 %). Desde 60 %, el riesgo para el corazón y la diabetes es mayor.</string>
+    <string name="waist_add">Agrega tu cintura en una medición para ver este resultado.</string>
+    <string name="energy_title">Energía que usas por día</string>
+    <string name="energy_value">%1$d a %2$d kcal</string>
+    <string name="energy_text">En reposo usas unas %1$d kcal. El resto depende de cuánto te mueves.</string>
+    <string name="energy_assumed">No indicaste tu actividad, así que se usó la más tranquila.</string>
+    <string name="energy_age">La fórmula se estudió entre los 19 y los 78 años. A tu edad tiene más margen de error.</string>
+    <string name="protein_title">Proteínas por día</string>
+    <string name="protein_value">%1$d g</string>
+    <string name="protein_text">Es el mínimo de referencia para una persona adulta sana de tu peso. A partir de los 65 años suele convenir más: consúltalo.</string>
+    <string name="report_title">Tu informe</string>
+    <string name="report_intro">Del %1$s. Los equipos estiman estos datos con una corriente eléctrica suave. Cambian según el agua, la comida y el ejercicio. Compáralos solo con el mismo equipo.</string>
+    <string name="report_fat">Es la parte de tu peso que es grasa. El cuerpo necesita una parte para funcionar.</string>
+    <string name="report_fat_mass">Son unos %1$s kg de tu peso.</string>
+    <string name="report_muscle">El músculo te da fuerza y equilibrio. El ejercicio de fuerza ayuda a cuidarlo.</string>
+    <string name="report_water">Es la parte de tu peso que es agua. Cambia durante el día.</string>
+    <string name="report_visceral">Es la grasa que rodea los órganos. Cada marca usa su propia escala: mira la referencia de tu informe.</string>
+    <string name="report_resting">Es la energía que usas en reposo, según tu informe. Puede no coincidir con la estimación de la app.</string>
+    <string name="goal_title">Para qué usar el menú</string>
+    <string name="goal_maintain">Mantener mi peso</string>
+    <string name="goal_maintain_detail">Cerca de la energía que usas por día.</string>
+    <string name="goal_lose">Bajar de peso de a poco</string>
+    <string name="goal_lose_detail">Hasta 500 kcal menos por día, sin saltear comidas.</string>
+    <string name="goal_target">Energía orientativa: %1$d kcal por día</string>
+    <string name="goal_floor">La app nunca baja de %1$d kcal por día en tu caso.</string>
+    <string name="loss_title">Bajar de peso no está disponible</string>
+    <string name="loss_age">Desde los 65 años, bajar de peso sin control puede hacer perder músculo.</string>
+    <string name="loss_bmi">Tu peso no supera la referencia para tu altura.</string>
+    <string name="loss_margin">No hay margen para comer menos de forma segura.</string>
+
+    <!-- Menú -->
+    <string name="menu_title">Menú de la semana</string>
+    <string name="menu_today">%1$s (hoy)</string>
+    <string name="menu_previous">Día anterior</string>
+    <string name="menu_next">Día siguiente</string>
+    <string name="menu_energy">Unas %1$d kcal y %2$d g de proteínas</string>
+    <string name="menu_raw">Las cantidades son en crudo y sin cáscara. Cocina bien las legumbres y la yuca.</string>
+    <string name="menu_change">Cambiar menú</string>
+    <string name="menu_change_detail">El menú cambia solo cada lunes. Si lo cambias ahora, la lista de compras empieza de nuevo.</string>
+    <string name="menu_foods">Elegir alimentos</string>
+    <string name="menu_not_enough_title">Faltan alimentos para armar el menú</string>
+    <string name="menu_not_enough">Permite más opciones de: %1$s.</string>
+    <string name="meal_breakfast">Desayuno</string>
+    <string name="meal_lunch">Almuerzo</string>
+    <string name="meal_snack">Merienda</string>
+    <string name="meal_dinner">Cena</string>
+    <string name="foods_title">Mis alimentos</string>
+    <string name="foods_intro">«Me gusta» aparece más seguido. «No usar» no aparece nunca.</string>
+    <string name="food_like">Me gusta</string>
+    <string name="food_reject">No usar</string>
+    <string name="food_restricted">Excluido por tus restricciones</string>
+    <string name="role_grain">Cereales y panes</string>
+    <string name="role_starch">Acompañamientos</string>
+    <string name="role_protein">Platos principales</string>
+    <string name="role_dairy">Lácteos y alternativas</string>
+    <string name="role_vegetable">Verduras</string>
+    <string name="role_fruit">Frutas</string>
+    <string name="role_fat">Grasas saludables</string>
+    <string name="role_snack">Frutos secos y semillas</string>
+
+    <!-- Compras -->
+    <string name="shopping_title">Lista de compras</string>
+    <string name="shopping_intro">Para el menú de esta semana. Revisa primero lo que ya tienes en casa.</string>
+    <string name="shopping_done">%1$d de %2$d comprados</string>
+    <string name="shopping_why">%1$s Se usa en: %2$s.</string>
+    <string name="shopping_liked">Lo marcaste como «Me gusta».</string>
+    <string name="shopping_day_meal">%1$s (%2$s)</string>
+    <string name="reason_energy">Aporta energía.</string>
+    <string name="reason_protein">Aporta proteínas para cuidar los músculos.</string>
+    <string name="reason_dairy">Aporta calcio y proteínas. Si es una bebida vegetal, elige una con calcio agregado.</string>
+    <string name="reason_produce">Aporta fibra, vitaminas y minerales.</string>
+    <string name="reason_fat">Aporta grasas saludables en poca cantidad.</string>
+    <string name="reason_snack">Aporta grasas saludables y fibra.</string>
+    <string name="shopping_custom">Agregado por ti</string>
+    <string name="shopping_add">Agregar otro producto</string>
+    <string name="shopping_add_label">Nombre del producto</string>
+    <string name="shopping_add_button">Agregar a la lista</string>
+    <string name="shopping_remove">Quitar %1$s</string>
+    <string name="shopping_no_menu">No hay un menú activo. Puedes anotar tus propios productos.</string>
+
+    <!-- Seguimiento -->
+    <string name="tracking_title">Seguimiento</string>
+    <string name="tracking_weight">Peso</string>
+    <string name="tracking_waist">Cintura</string>
+    <string name="tracking_photos">Fotos</string>
+    <string name="tracking_workout">Ejercicio</string>
+    <string name="tracking_count_none">Sin registros</string>
+    <string name="tracking_records">Registros</string>
+    <string name="tracking_no_trend">En tu caso, la app guarda los registros pero no muestra cambios corporales. Puedes verlos con tu profesional.</string>
+    <string name="tracking_first">Agrega otra medición para ver el gráfico.</string>
+    <string name="tracking_change">Cambio desde el %1$s: %2$s %3$s</string>
+    <string name="tracking_chart">Gráfico de %1$s. Primer registro: %2$s. Último registro: %3$s.</string>
+    <string name="tracking_variation">El peso puede cambiar hasta 2 kg en un día por el agua y la comida.</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_cm">cm</string>
+    <string name="weight_notice_title">Conviene consultar</string>
+    <string name="weight_notice_5_percent" formatted="false">Bajaste 5 % o más en menos de un año. Si no lo buscabas, consulta con un médico.</string>
+    <string name="weight_notice_fast">Estás bajando más de 1 kg por semana. Conviene ir más despacio y consultarlo.</string>
+    <string name="delete_record_title">¿Borrar este registro?</string>
+    <string name="delete_record_text">No se puede deshacer.</string>
+    <string name="delete_record_label">Borrar registro del %1$s</string>
+
+    <!-- Fotos -->
+    <string name="photos_title">Fotos de cuerpo completo</string>
+    <string name="photos_intro">Son opcionales y solo sirven para comparar. La app no calcula nada con ellas.</string>
+    <string name="photos_privacy">Quedan dentro de la app y no aparecen en la galería. Si usas la cámara, algunos teléfonos guardan otra copia en la galería: revísala.</string>
+    <string name="photos_camera">Tomar foto</string>
+    <string name="photos_gallery">Elegir de la galería</string>
+    <string name="photos_compare">Comparar</string>
+    <string name="photos_description">Foto del %1$s</string>
+    <string name="photos_unavailable">En tu caso, esta sección no está disponible.</string>
+    <string name="photos_older">Más antigua</string>
+    <string name="photos_newer">Más nueva</string>
+
+    <!-- Ejercicio -->
+    <string name="workout_title">Ejercicio</string>
+    <string name="workout_week">Esta semana</string>
+    <string name="workout_total">%1$d minutos en total</string>
+    <string name="workout_moderate">%1$d minutos de caminata o ejercicio aeróbico, contados como moderados</string>
+    <string name="workout_strength_days">Días de fuerza: %1$d</string>
+    <string name="workout_balance_days">Días de equilibrio: %1$d</string>
+    <string name="workout_reference">Referencia general de la OMS: %1$d minutos moderados y %2$d días de fuerza por semana. Cualquier cantidad suma.</string>
+    <string name="workout_reference_balance">Desde los 65 años, también %1$d días de equilibrio.</string>
+    <string name="workout_blocked">Pregunta a tu profesional qué ejercicio te conviene.</string>
+    <string name="workout_safety">Si sientes dolor en el pecho, mareo o falta de aire, detente y busca atención médica.</string>
+    <string name="workout_add">Agregar ejercicio</string>
+    <string name="workout_walk">Caminata</string>
+    <string name="workout_cardio">Bicicleta, natación o baile</string>
+    <string name="workout_strength">Fuerza</string>
+    <string name="workout_balance">Equilibrio</string>
+    <string name="workout_other">Otro</string>
+    <string name="workout_intensity">Esfuerzo</string>
+    <string name="intensity_gentle">Suave</string>
+    <string name="intensity_gentle_detail">Puedes cantar mientras lo haces.</string>
+    <string name="intensity_moderate">Moderado</string>
+    <string name="intensity_moderate_detail">Puedes hablar, pero no cantar.</string>
+    <string name="intensity_vigorous">Intenso</string>
+    <string name="intensity_vigorous_detail">Solo puedes decir pocas palabras seguidas.</string>
+    <string name="workout_record">%1$s, %2$d min, %3$s</string>
+
+    <!-- Datos -->
+    <string name="data_export_title">Guardar una copia</string>
+    <string name="data_export_text">Crea un archivo con tus datos y fotos. No está protegido con contraseña: guárdalo en un lugar seguro.</string>
+    <string name="data_export">Crear copia</string>
+    <string name="data_import_title">Cargar una copia</string>
+    <string name="data_import_text">Reemplaza todo lo que hay ahora en la app.</string>
+    <string name="data_import">Elegir copia</string>
+    <string name="data_import_confirm">Se borrarán los datos actuales y se cargarán los de la copia.</string>
+    <string name="data_import_yes">Reemplazar mis datos</string>
+    <string name="data_delete_title">Borrar todo</string>
+    <string name="data_delete_text">Borra tus datos y fotos de este teléfono. No se puede deshacer.</string>
+    <string name="data_delete">Borrar todos mis datos</string>
+    <string name="data_warning">La app no hace copias automáticas. Si pierdes el teléfono o quitas la app sin una copia, los datos se pierden.</string>
+
+    <!-- Fuentes -->
+    <string name="sources_intro">Cada resultado usa una fórmula o regla publicada. Los enlaces se abren en tu navegador.</string>
+    <string name="sources_open">Abrir en el navegador</string>
+    <string name="sources_rules">Reglas de prudencia propias</string>
+    <string name="sources_rules_text">La app no ofrece bajar de peso desde los 65 años ni con IMC menor a 25. Tampoco propone menos energía que la que usas en reposo.</string>
+    <string name="sources_food">Los valores de los alimentos son promedios y pueden variar según la marca.</string>
+    <string name="sources_license">VidaLipe usa la licencia PolyForm Noncommercial 1.0.0: es gratuita para fines no comerciales.</string>
+    <string name="sources_third">Usa componentes libres: AndroidX, Kotlin, Tesseract, Tesseract4Android, Leptonica, libpng y libjpeg. Este software se basa en parte en el trabajo del Independent JPEG Group.</string>
+    <string name="sources_version">Versión %1$s</string>
+
+    <!-- Agua -->
+    <string name="water_title">Recordatorio de agua</string>
+    <string name="water_home_detail">Alarma, frecuencia y cantidad</string>
+    <string name="water_on">La alarma está encendida.</string>
+    <string name="water_off">La alarma está apagada.</string>
+    <string name="water_turn_on">Encender alarma</string>
+    <string name="water_turn_off">Apagar alarma</string>
+    <string name="water_save">Guardar cambios</string>
+    <string name="water_notice_on">Listo. La alarma quedó encendida.</string>
+    <string name="water_amount_title">Cantidad por día</string>
+    <string name="water_reference">%1$s litros de bebidas</string>
+    <string name="water_reference_text">Es una referencia para una persona adulta sana, con clima y actividad moderados. Cuentan el agua, el té, la leche y otras bebidas. La comida aporta el resto.</string>
+    <string name="water_care">Consulta antes si tienes un problema del corazón, los riñones o el hígado, o si tomas diuréticos.</string>
+    <string name="water_blocked">En tu caso, la app no sugiere una cantidad. Escribe solo la que te indicó un profesional, o deja el campo vacío.</string>
+    <string name="water_use_reference">Usar esta cantidad</string>
+    <string name="field_water_liters">Mi cantidad (litros)</string>
+    <string name="water_amount_help">Opcional. Entre 0,5 y 4. Para tomar más, consulta con un profesional.</string>
+    <string name="water_interval_title">Cada cuánto avisar</string>
+    <string name="water_start">Primera alarma</string>
+    <string name="water_end">Última alarma</string>
+    <string name="water_summary">Alarmas por día: %1$d</string>
+    <string name="water_dose">En cada alarma: unos %1$d ml</string>
+    <string name="water_problem_schedule">La última alarma debe ser más tarde que la primera.</string>
+    <string name="water_problem_dose">Quedan más de %1$d ml por vez. Avisa más seguido o amplía el horario.</string>
+    <string name="water_sound_title">Sonido</string>
+    <string name="water_sound_default">Tono de alarma del teléfono</string>
+    <string name="water_sound_chosen">Sonido elegido por ti</string>
+    <string name="water_pick_tone">Elegir un tono</string>
+    <string name="water_pick_music">Elegir música del teléfono</string>
+    <string name="water_vibrate">Vibrar</string>
+    <string name="water_sound_note">Usa el volumen de alarma del teléfono. Empieza bajo, sube de a poco y se detiene sola después de un minuto.</string>
+    <string name="water_battery">Si la alarma no suena, abre los ajustes del teléfono y quita a VidaLipe de las apps suspendidas para ahorrar batería.</string>
+    <string name="water_alarm_title">Hora de tomar agua</string>
+    <string name="water_stop">Detener</string>
+    <string name="water_snooze">Avisar en 10 minutos</string>
+    <string name="notifications_denied">Falta el permiso de notificaciones. Actívalo en los ajustes del teléfono, en la sección de VidaLipe.</string>
+    <string name="permission_exact">Para sonar a la hora justa, permite las alarmas exactas.</string>
+    <string name="permission_full_screen">Para verse con el teléfono bloqueado, permite las notificaciones en pantalla completa.</string>
+    <string name="permission_open">Abrir ajustes</string>
+    <string name="time_choose">Elegir hora</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_both">%1$d h %2$d min</string>
+
+    <!-- Sueño -->
+    <string name="sleep_title">Sueño</string>
+    <string name="sleep_home_detail">Horas de sueño y promedio</string>
+    <string name="sleep_notification">¿A qué hora te dormiste y despertaste? Anótalo aquí.</string>
+    <string name="sleep_average_title">Promedio por noche</string>
+    <string name="sleep_average_week">Últimos 7 días. Noches anotadas: %1$d</string>
+    <string name="sleep_average_month">Últimos 30 días: %1$s. Noches anotadas: %2$d</string>
+    <string name="sleep_not_zero">Las noches sin anotar no bajan el promedio.</string>
+    <string name="sleep_none">Todavía no hay noches anotadas.</string>
+    <string name="sleep_reference_min">Referencia para tu edad: %1$d horas o más.</string>
+    <string name="sleep_reference_range">Referencia para tu edad: de %1$d a %2$d horas.</string>
+    <string name="sleep_add">Anotar una noche</string>
+    <string name="sleep_today">Desperté hoy</string>
+    <string name="sleep_yesterday">Desperté ayer</string>
+    <string name="sleep_asleep">Me dormí a las</string>
+    <string name="sleep_awake">Desperté a las</string>
+    <string name="sleep_duration">Dormiste %1$s.</string>
+    <string name="sleep_invalid">Revisa las horas: la duración debe ser de hasta 16 horas.</string>
+    <string name="sleep_missing">Elige las dos horas.</string>
+    <string name="sleep_replaces">Ya anotaste esa noche. Si guardas, se reemplaza.</string>
+    <string name="sleep_reminder_title">Recordatorio diario</string>
+    <string name="sleep_reminder_text">Un aviso corto para que anotes tus horas.</string>
+    <string name="sleep_reminder_time">Hora del aviso</string>
+    <string name="sleep_reminder_off">Quitar recordatorio</string>
+    <string name="sleep_notice_on">Listo. Recibirás un aviso cada día.</string>
+    <string name="sleep_record">%1$s, de %2$s a %3$s</string>
+
+    <!-- Otros -->
+    <string name="origin_noted">Anotado por ti</string>
+    <string name="not_set">Sin indicar</string>
+    <string name="restrictions_allergy_title">Si tienes alergia</string>
+    <string name="data_warning_title">Tus datos están solo aquí</string>
+    <string name="sources_licenses">Licencias</string>
+    <string name="error_camera">No se encontró una app de cámara. Usa una foto guardada.</string>
+    <string name="percent_value">%1$s %%</string>
+    <string name="kcal_value">%1$d kcal</string>
+    <string name="record_value">%1$s %2$s</string>
+    <string name="photo_record">Foto</string>
+    <string name="shopping_item">%1$s: %2$s</string>
+    <string name="delete_measurement_text">Se borra la medición completa de ese día, con todos sus datos. No se puede deshacer.</string>
+    <string name="report_name_fat">Grasa corporal</string>
+    <string name="report_name_muscle">Masa muscular</string>
+    <string name="report_name_water">Agua corporal</string>
+    <string name="report_name_visceral">Grasa visceral</string>
+    <string name="report_name_resting">Metabolismo basal</string>
+
+    <!-- Cantidades -->
+    <string name="grams">%1$d g</string>
+    <string name="kilograms">%1$s kg</string>
+    <string name="amount_with_detail">%1$s (%2$s)</string>
+    <plurals name="units">
+        <item quantity="one">%1$d unidad</item>
+        <item quantity="many">%1$d unidades</item>
+        <item quantity="other">%1$d unidades</item>
+    </plurals>
+    <plurals name="slices">
+        <item quantity="one">%1$d rebanada</item>
+        <item quantity="many">%1$d rebanadas</item>
+        <item quantity="other">%1$d rebanadas</item>
+    </plurals>
+    <plurals name="teaspoons">
+        <item quantity="one">%1$d cucharadita</item>
+        <item quantity="many">%1$d cucharaditas</item>
+        <item quantity="other">%1$d cucharaditas</item>
+    </plurals>
+    <plurals name="records">
+        <item quantity="one">%1$d registro</item>
+        <item quantity="many">%1$d registros</item>
+        <item quantity="other">%1$d registros</item>
+    </plurals>
+
+    <!-- Alimentos -->
+    <string name="food_oats">Avena en hojuelas</string>
+    <string name="food_whole_bread">Pan integral</string>
+    <string name="food_white_bread">Pan blanco</string>
+    <string name="food_corn_tortilla">Tortillas de maíz</string>
+    <string name="food_corn_flour">Harina de maíz precocida</string>
+    <string name="food_white_rice">Arroz blanco</string>
+    <string name="food_brown_rice">Arroz integral</string>
+    <string name="food_pasta">Pasta seca</string>
+    <string name="food_whole_pasta">Pasta integral seca</string>
+    <string name="food_potato">Papa</string>
+    <string name="food_sweet_potato">Batata o camote</string>
+    <string name="food_cassava">Yuca o mandioca</string>
+    <string name="food_quinoa">Quinua</string>
+    <string name="food_polenta">Harina de maíz para polenta</string>
+    <string name="food_chicken">Pechuga de pollo sin piel</string>
+    <string name="food_beef">Carne de res magra</string>
+    <string name="food_pork">Lomo de cerdo magro</string>
+    <string name="food_white_fish">Pescado blanco</string>
+    <string name="food_canned_tuna">Atún al agua, escurrido</string>
+    <string name="food_canned_sardines">Sardinas en lata, escurridas</string>
+    <string name="food_eggs">Huevos</string>
+    <string name="food_lentils">Lentejas secas</string>
+    <string name="food_chickpeas">Garbanzos secos</string>
+    <string name="food_black_beans">Frijoles negros secos</string>
+    <string name="food_red_beans">Frijoles rojos secos</string>
+    <string name="food_white_beans">Frijoles blancos secos</string>
+    <string name="food_tofu">Tofu firme</string>
+    <string name="food_milk">Leche descremada</string>
+    <string name="food_yogurt">Yogur natural bajo en grasa</string>
+    <string name="food_fresh_cheese">Queso fresco</string>
+    <string name="food_soy_drink">Bebida de soja sin azúcar</string>
+    <string name="food_tomato">Tomate</string>
+    <string name="food_lettuce">Lechuga</string>
+    <string name="food_carrot">Zanahoria</string>
+    <string name="food_zucchini">Calabacín</string>
+    <string name="food_pumpkin">Calabaza o zapallo</string>
+    <string name="food_broccoli">Brócoli</string>
+    <string name="food_spinach">Espinaca</string>
+    <string name="food_cabbage">Repollo</string>
+    <string name="food_cucumber">Pepino</string>
+    <string name="food_green_beans">Judías verdes o ejotes</string>
+    <string name="food_eggplant">Berenjena</string>
+    <string name="food_bell_pepper">Pimiento rojo</string>
+    <string name="food_apple">Manzana</string>
+    <string name="food_banana">Banana o plátano</string>
+    <string name="food_orange">Naranja</string>
+    <string name="food_pear">Pera</string>
+    <string name="food_mandarin">Mandarina</string>
+    <string name="food_papaya">Papaya</string>
+    <string name="food_mango">Mango</string>
+    <string name="food_strawberries">Fresas o frutillas</string>
+    <string name="food_pineapple">Piña o ananá</string>
+    <string name="food_peach">Durazno o melocotón</string>
+    <string name="food_kiwi">Kiwi</string>
+    <string name="food_olive_oil">Aceite de oliva</string>
+    <string name="food_sunflower_oil">Aceite de girasol</string>
+    <string name="food_avocado">Aguacate o palta</string>
+    <string name="food_almonds">Almendras</string>
+    <string name="food_walnuts">Nueces</string>
+    <string name="food_peanuts">Maní sin sal</string>
+    <string name="food_sunflower_seeds">Semillas de girasol</string>
+    <string name="food_pumpkin_seeds">Semillas de calabaza</string>
+</resources>

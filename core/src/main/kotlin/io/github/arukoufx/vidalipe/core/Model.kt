@@ -30,6 +30,9 @@ enum class Origin {
     /** Lo midió la persona con una balanza o una cinta. */
     MEASURED,
 
+    /** Lo anotó la persona de memoria, como sus horas de sueño. */
+    NOTED,
+
     /** Figura en un informe. Los equipos de composición corporal lo estiman, no lo miden directamente. */
     REPORTED,
 
@@ -102,6 +105,19 @@ enum class Source(val citation: String, val url: String) {
     USDA_SR28(
         "USDA. National Nutrient Database, SR28",
         "https://fdc.nal.usda.gov/",
+    ),
+
+    EFSA_WATER(
+        "EFSA. Valores de referencia de agua, 2010",
+        "https://www.efsa.europa.eu/en/press/news/nda100326",
+    ),
+    NIOSH_WATER(
+        "NIOSH/CDC. Heat Stress: Hydration, 2017",
+        "https://stacks.cdc.gov/view/cdc/45851",
+    ),
+    CDC_SLEEP(
+        "CDC. About Sleep",
+        "https://www.cdc.gov/sleep/about/",
     ),
 
     /** Regla prudente del proyecto, sin una fuente única. */
