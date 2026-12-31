@@ -13,11 +13,14 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import io.github.arukoufx.vidalipe.core.ActivityLevel
 import io.github.arukoufx.vidalipe.core.Condition
 import io.github.arukoufx.vidalipe.core.Food
 import io.github.arukoufx.vidalipe.core.Goal
 import io.github.arukoufx.vidalipe.core.Intensity
+import io.github.arukoufx.vidalipe.core.MealType
 import io.github.arukoufx.vidalipe.core.Restriction
 import io.github.arukoufx.vidalipe.core.Sex
 import io.github.arukoufx.vidalipe.core.WaterPlan
@@ -105,6 +108,14 @@ data class ReminderEntity(
 @Entity(tableName = "sleep")
 data class SleepEntity(@PrimaryKey val wakeDay: Long, val asleep: Int, val awake: Int)
 
+/** Agua anotada en un día. */
+@Entity(tableName = "water")
+data class WaterEntity(@PrimaryKey val epochDay: Long, val ml: Int)
+
+/** Comida cambiada a mano. [times]: cuántas veces se pidió otra opción. [rotation] identifica el menú. */
+@Entity(tableName = "meal_swap", primaryKeys = ["rotation", "day", "meal"])
+data class MealSwapEntity(val rotation: Int, val day: Int, val meal: MealType, val times: Int)
+
 class Converters {
     @TypeConverter fun conditionsToText(value: Set<Condition>?): String? = value?.toText()
     @TypeConverter fun textToConditions(value: String?): Set<Condition>? = value?.toSet(Condition::valueOf)
@@ -129,6 +140,15 @@ interface VidaDao {
     @Query("SELECT * FROM reminder WHERE id = 1") fun reminders(): Flow<ReminderEntity?>
     @Query("SELECT * FROM sleep ORDER BY wakeDay") fun sleep(): Flow<List<SleepEntity>>
 
+    @Query("SELECT * FROM water ORDER BY epochDay") fun water(): Flow<List<WaterEntity>>
+    @Query("SELECT * FROM meal_swap") fun swaps(): Flow<List<MealSwapEntity>>
+    @Query("SELECT ml FROM water WHERE epochDay = :day") suspend fun waterOn(day: Long): Int?
+
+    @Upsert suspend fun save(water: WaterEntity)
+    @Upsert suspend fun save(swap: MealSwapEntity)
+    @Query("DELETE FROM water") suspend fun clearWater()
+    @Query("DELETE FROM meal_swap") suspend fun clearSwaps()
+    @Query("DELETE FROM meal_swap WHERE rotation <> :rotation") suspend fun deleteOldSwaps(rotation: Int)
     @Upsert suspend fun save(reminders: ReminderEntity)
     @Upsert suspend fun save(night: SleepEntity)
     @Query("DELETE FROM sleep WHERE wakeDay = :wakeDay") suspend fun deleteSleep(wakeDay: Long)
@@ -164,9 +184,9 @@ interface VidaDao {
     entities = [
         ProfileEntity::class, MeasurementEntity::class, FoodPreferenceEntity::class, WorkoutEntity::class,
         PhotoEntity::class, ShoppingCheckEntity::class, ShoppingCustomEntity::class,
-        ReminderEntity::class, SleepEntity::class,
+        ReminderEntity::class, SleepEntity::class, WaterEntity::class, MealSwapEntity::class,
     ],
-    version = 1,
+    version = 2,
 )
 @TypeConverters(Converters::class)
 abstract class VidaDatabase : RoomDatabase() {
@@ -174,6 +194,14 @@ abstract class VidaDatabase : RoomDatabase() {
 
     companion object {
         fun open(context: Context): VidaDatabase =
-            Room.databaseBuilder(context, VidaDatabase::class.java, "vidalipe.db").build()
+            Room.databaseBuilder(context, VidaDatabase::class.java, "vidalipe.db").addMigrations(MIGRATION_1_2).build()
+
+        /** De la 0.2.0 a la 0.3.0: agrega dos tablas y no toca las anteriores. */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `water` (`epochDay` INTEGER NOT NULL, `ml` INTEGER NOT NULL, PRIMARY KEY(`epochDay`))")
+                db.execSQL("CREATE TABLE IF NOT EXISTS `meal_swap` (`rotation` INTEGER NOT NULL, `day` INTEGER NOT NULL, `meal` TEXT NOT NULL, `times` INTEGER NOT NULL, PRIMARY KEY(`rotation`, `day`, `meal`))")
+            }
+        }
     }
 }

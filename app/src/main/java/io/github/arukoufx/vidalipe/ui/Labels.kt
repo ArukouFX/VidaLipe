@@ -1,5 +1,6 @@
 package io.github.arukoufx.vidalipe.ui
 
+import android.content.Context
 import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -304,8 +305,8 @@ fun Food.label() = when (this) {
 }
 
 /** Número con el separador decimal del teléfono. */
-fun Double.text(): String = NumberFormat.getNumberInstance().apply {
-    maximumFractionDigits = 1
+fun Double.text(decimals: Int = 1): String = NumberFormat.getNumberInstance().apply {
+    maximumFractionDigits = decimals
     isGroupingUsed = false
 }.format(this)
 
@@ -329,10 +330,12 @@ fun weekdayText(epochDay: Long): String {
 
 /** Hora según el formato de 12 o 24 horas del teléfono. */
 @Composable
-fun timeText(minute: MinuteOfDay): String {
-    val context = LocalContext.current
+fun timeText(minute: MinuteOfDay): String = timeText(LocalContext.current, minute)
+
+fun timeText(context: Context, minute: MinuteOfDay): String {
     val pattern = if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a"
-    return LocalTime.of(minute / 60, minute % 60).format(DateTimeFormatter.ofPattern(pattern, appLocale()))
+    val locale = Locale.forLanguageTag(context.getString(R.string.language_tag))
+    return LocalTime.of(minute / 60, minute % 60).format(DateTimeFormatter.ofPattern(pattern, locale))
 }
 
 /** Mensaje de error de un campo, o `null` si está bien. Un campo vacío solo es error si es obligatorio. */

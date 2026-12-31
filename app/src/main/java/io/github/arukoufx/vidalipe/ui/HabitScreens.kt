@@ -102,9 +102,8 @@ fun WaterScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
 
     Page(stringResource(R.string.water_title), onBack, R.drawable.ic_water) {
         Panel {
-            IconText(
+            CardTitle(
                 R.drawable.ic_alarm, stringResource(if (saved.waterEnabled) R.string.water_on else R.string.water_off),
-                MaterialTheme.typography.titleMedium,
             )
             if (saved.waterEnabled) {
                 OtherButton(stringResource(R.string.water_turn_off)) {
@@ -311,7 +310,7 @@ private fun SleepAverages(state: AppState) = Panel {
     val nights = state.stored.sleep.map { SleepNight(it.wakeDay, it.asleep, it.awake) }
     val week = SleepRules.average(nights, state.today, 7)
     val month = SleepRules.average(nights, state.today, 30)
-    IconText(R.drawable.ic_sleep, stringResource(R.string.sleep_average_title), MaterialTheme.typography.titleMedium)
+    CardTitle(R.drawable.ic_sleep, stringResource(R.string.sleep_average_title), if (month == null) null else Origin.NOTED)
     if (month == null) {
         Body(stringResource(R.string.sleep_none))
     } else {
@@ -320,7 +319,6 @@ private fun SleepAverages(state: AppState) = Panel {
             Note(stringResource(R.string.sleep_average_week, week.nights))
         }
         Body(stringResource(R.string.sleep_average_month, durationText(month.minutes), month.nights))
-        OriginTag(Origin.NOTED)
         Note(stringResource(R.string.sleep_not_zero))
     }
     val reference = state.person?.let { SleepRules.reference(it.ageYears) }

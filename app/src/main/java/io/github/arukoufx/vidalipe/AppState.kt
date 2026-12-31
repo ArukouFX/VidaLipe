@@ -2,8 +2,8 @@ package io.github.arukoufx.vidalipe
 
 import io.github.arukoufx.vidalipe.core.AgeRules
 import io.github.arukoufx.vidalipe.core.BodyReport
-import io.github.arukoufx.vidalipe.core.FoodPreferences
 import io.github.arukoufx.vidalipe.core.Food
+import io.github.arukoufx.vidalipe.core.FoodPreferences
 import io.github.arukoufx.vidalipe.core.MenuPlanner
 import io.github.arukoufx.vidalipe.core.MenuResult
 import io.github.arukoufx.vidalipe.core.Person
@@ -12,8 +12,10 @@ import io.github.arukoufx.vidalipe.core.ResultsEngine
 import io.github.arukoufx.vidalipe.core.Safety
 import io.github.arukoufx.vidalipe.core.ShoppingItem
 import io.github.arukoufx.vidalipe.core.ShoppingList
+import io.github.arukoufx.vidalipe.core.WaterRules
 import io.github.arukoufx.vidalipe.core.WorkoutTracking
 import io.github.arukoufx.vidalipe.data.FoodPreferenceEntity
+import io.github.arukoufx.vidalipe.data.MealSwapEntity
 import io.github.arukoufx.vidalipe.data.MeasurementEntity
 import io.github.arukoufx.vidalipe.data.PhotoEntity
 import io.github.arukoufx.vidalipe.data.ProfileEntity
@@ -21,6 +23,7 @@ import io.github.arukoufx.vidalipe.data.ReminderEntity
 import io.github.arukoufx.vidalipe.data.ShoppingCheckEntity
 import io.github.arukoufx.vidalipe.data.ShoppingCustomEntity
 import io.github.arukoufx.vidalipe.data.SleepEntity
+import io.github.arukoufx.vidalipe.data.WaterEntity
 import io.github.arukoufx.vidalipe.data.WorkoutEntity
 
 data class Stored(
@@ -33,6 +36,8 @@ data class Stored(
     val custom: List<ShoppingCustomEntity> = emptyList(),
     val sleep: List<SleepEntity> = emptyList(),
     val reminders: ReminderEntity? = null,
+    val water: List<WaterEntity> = emptyList(),
+    val swaps: List<MealSwapEntity> = emptyList(),
 )
 
 /** Todo lo que muestran las pantallas. Se calcula fuera del hilo principal. */
@@ -92,6 +97,12 @@ data class AppState(
             )
         }
     }
+
+    /** Agua anotada hoy, en ml. */
+    val waterToday: Int get() = stored.water.firstOrNull { it.epochDay == today }?.ml ?: 0
+
+    /** Cantidad elegida por la persona o, si no eligió, la de referencia. `null` si la app no debe sugerir una. */
+    val waterGoal: Int? get() = stored.reminders?.waterDailyMl ?: person?.let(WaterRules::referenceMl)
 
     val mayShowBodyTrend: Boolean get() = person?.let(Safety::mayShowBodyTrend) ?: false
     val mayUseBodyPhotos: Boolean get() = person?.let(Safety::mayUseBodyPhotos) ?: false

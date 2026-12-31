@@ -37,10 +37,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.arukoufx.vidalipe.AppState
 import io.github.arukoufx.vidalipe.AppViewModel
@@ -48,6 +50,7 @@ import io.github.arukoufx.vidalipe.R
 import io.github.arukoufx.vidalipe.core.Field
 import io.github.arukoufx.vidalipe.core.Intensity
 import io.github.arukoufx.vidalipe.core.Origin
+import io.github.arukoufx.vidalipe.core.SleepRules
 import io.github.arukoufx.vidalipe.core.Source
 import io.github.arukoufx.vidalipe.core.WeightPoint
 import io.github.arukoufx.vidalipe.core.WeightTracking
@@ -65,24 +68,70 @@ enum class Metric(@param:StringRes val title: Int, @param:StringRes val unit: In
     WAIST(R.string.tracking_waist, R.string.unit_cm, R.drawable.ic_waist, { it.waistCm }),
 }
 
+private enum class Trend(@param:StringRes val title: Int, @param:DrawableRes val icon: Int, val screen: Screen) {
+    WEIGHT(R.string.tracking_weight, R.drawable.ic_measure, Screen.WEIGHT),
+    WAIST(R.string.tracking_waist, R.drawable.ic_waist, Screen.WAIST),
+    SLEEP(R.string.sleep_title, R.drawable.ic_sleep, Screen.SLEEP),
+}
+
 @Composable
 fun TrackingScreen(state: AppState, open: (Screen) -> Unit, onBack: () -> Unit) =
     Page(stringResource(R.string.tracking_title), onBack, R.drawable.ic_progress) {
-        @Composable
-        fun count(n: Int) = if (n == 0) stringResource(R.string.tracking_count_none)
-        else pluralStringResource(R.plurals.records, n, n)
+        var trend by rememberSaveable { mutableStateOf(Trend.WEIGHT) }
+        Column(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
+            // Tres por fila; con letra grande, uno debajo del otro.
+            Trend.entries.chunked(if (LocalDensity.current.fontScale > 1.15f) 1 else 3).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { SegmentButton(stringResource(it.title), trend == it, Modifier.weight(1f)) { trend = it } }
+                }
+            }
+        }
+        TrendCard(state, trend) { open(trend.screen) }
         NavRow(stringResource(R.string.home_results), stringResource(R.string.today_results), R.drawable.ic_results) { open(Screen.RESULTS) }
-        NavRow(stringResource(R.string.tracking_weight), count(state.stored.measurements.count { it.weightKg != null }), R.drawable.ic_measure) { open(Screen.WEIGHT) }
-        NavRow(stringResource(R.string.tracking_waist), count(state.stored.measurements.count { it.waistCm != null }), R.drawable.ic_waist) { open(Screen.WAIST) }
-        NavRow(stringResource(R.string.tracking_workout), count(state.stored.workouts.size), R.drawable.ic_walk) { open(Screen.WORKOUT) }
-        NavRow(stringResource(R.string.sleep_title), count(state.stored.sleep.size), R.drawable.ic_sleep) { open(Screen.SLEEP) }
-        NavRow(stringResource(R.string.tracking_photos), count(state.stored.photos.size), R.drawable.ic_camera) { open(Screen.PHOTOS) }
+        NavRow(stringResource(R.string.tracking_workout), countText(state.stored.workouts.size), R.drawable.ic_walk) { open(Screen.WORKOUT) }
+        NavRow(stringResource(R.string.tracking_photos), countText(state.stored.photos.size), R.drawable.ic_camera) { open(Screen.PHOTOS) }
+        MainButton(stringResource(R.string.measure_title), icon = R.drawable.ic_add) { open(Screen.MEASURE) }
     }
+
+@Composable
+private fun countText(n: Int) =
+    if (n == 0) stringResource(R.string.tracking_count_none) else pluralStringResource(R.plurals.records, n, n)
+
+@Composable
+private fun TrendCard(state: AppState, trend: Trend, onOpen: () -> Unit) = Panel(onOpen) {
+    val metric = when (trend) {
+        Trend.WEIGHT -> Metric.WEIGHT
+        Trend.WAIST -> Metric.WAIST
+        Trend.SLEEP -> null
+    }
+    val origin = if (metric == null) Origin.NOTED else Origin.MEASURED
+    if (metric != null && !state.mayShowBodyTrend) {
+        CardTitle(trend.icon, stringResource(trend.title), tappable = true)
+        Body(stringResource(R.string.tracking_no_trend))
+        return@Panel
+    }
+    val points = if (metric != null) state.points(metric)
+    else state.stored.sleep.map { WeightPoint(it.wakeDay, (SleepRules.duration(it.asleep, it.awake) ?: 0) / 60.0) }
+    CardTitle(trend.icon, stringResource(trend.title), if (points.isEmpty()) null else origin, true)
+    if (points.isEmpty()) {
+        Body(stringResource(R.string.tracking_count_none))
+        return@Panel
+    }
+    val unit = stringResource(metric?.unit ?: R.string.unit_hours)
+    Text(
+        stringResource(R.string.record_value, points.last().kg.text(), unit),
+        style = MaterialTheme.typography.displaySmall,
+    )
+    if (points.size >= 2) LineChart(stringResource(trend.title), unit, points, height = 110.dp)
+}
+
+private fun AppState.points(metric: Metric) =
+    stored.measurements.mapNotNull { row -> metric.read(row)?.let { WeightPoint(row.epochDay, it) } }
 
 @Composable
 fun MetricScreen(metric: Metric, state: AppState, viewModel: AppViewModel, open: (Screen) -> Unit, onBack: () -> Unit) {
     val rows = state.stored.measurements.filter { metric.read(it) != null }
-    val points = rows.map { WeightPoint(it.epochDay, checkNotNull(metric.read(it))) }
+    val points = state.points(metric)
     var toDelete by rememberSaveable { mutableLongStateOf(0L) }
     val unit = stringResource(metric.unit)
     ListPage(stringResource(metric.title), onBack, metric.icon) {
@@ -94,7 +143,8 @@ fun MetricScreen(metric: Metric, state: AppState, viewModel: AppViewModel, open:
         if (points.size >= 2) {
             item {
                 Panel {
-                    LineChart(metric, points)
+                    Text(stringResource(R.string.record_value, points.last().kg.text(), unit), style = MaterialTheme.typography.displaySmall)
+                    LineChart(stringResource(metric.title), unit, points)
                     val change = checkNotNull(WeightTracking.totalChangeKg(points))
                     val signed = (if (change > 0) "+" else "") + change.text()
                     Body(stringResource(R.string.tracking_change, dateText(points.first().epochDay), signed, unit))
@@ -157,11 +207,10 @@ fun RecordRow(title: String, date: String, onDelete: () -> Unit) = Panel {
 
 /** Una sola serie. La lista de registros de abajo tiene todos los valores. */
 @Composable
-private fun LineChart(metric: Metric, points: List<WeightPoint>) {
+private fun LineChart(title: String, unit: String, points: List<WeightPoint>, height: Dp = 170.dp) {
     val line = MaterialTheme.colorScheme.secondary
     val grid = MaterialTheme.colorScheme.outlineVariant
     val surface = MaterialTheme.colorScheme.surfaceVariant
-    val unit = stringResource(metric.unit)
     val first = points.first()
     val last = points.last()
     // La escala abarca al menos 4 unidades: así un cambio pequeño no parece enorme.
@@ -171,17 +220,12 @@ private fun LineChart(metric: Metric, points: List<WeightPoint>) {
     val bottom = low - padding
     val top = high + padding
     val description = stringResource(
-        R.string.tracking_chart, stringResource(metric.title).lowercase(),
+        R.string.tracking_chart, title.lowercase(),
         stringResource(R.string.record_value, first.kg.text(), unit), stringResource(R.string.record_value, last.kg.text(), unit),
     )
     Column(Modifier.semantics(mergeDescendants = true) { contentDescription = description }) {
-        Text(
-            stringResource(R.string.record_value, last.kg.text(), unit),
-            Modifier.align(Alignment.End),
-            style = MaterialTheme.typography.titleLarge,
-        )
         Note(stringResource(R.string.record_value, top.text(), unit))
-        Canvas(Modifier.fillMaxWidth().height(170.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(height)) {
             val radius = 5.dp.toPx()
             val days = (last.epochDay - first.epochDay).coerceAtLeast(1)
             fun position(index: Int, point: WeightPoint): Offset {
@@ -215,17 +259,18 @@ private fun LineChart(metric: Metric, points: List<WeightPoint>) {
 
 /** Impide capturas y miniaturas del sistema mientras se ven fotos del cuerpo. */
 @Composable
-private fun SecureScreen() {
+private fun SecureScreen(viewModel: AppViewModel) {
     val window = LocalActivity.current?.window
     DisposableEffect(window) {
         window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        // Con el bloqueo encendido, toda la app sigue protegida.
+        onDispose { if (!viewModel.lockEnabled.value) window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
 }
 
 @Composable
 fun PhotosScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
-    SecureScreen()
+    SecureScreen(viewModel)
     val photos = state.stored.photos
     var toDelete by rememberSaveable { mutableLongStateOf(0L) }
     var before by rememberSaveable { mutableIntStateOf(0) }
@@ -361,7 +406,7 @@ private fun WeekPanel(state: AppState) = Panel {
         state.stored.workouts.map { Workout(it.epochDay, it.type, it.minutes, it.intensity) }, state.today,
     )
     val reference = state.person?.let(WorkoutTracking::reference)
-    IconText(R.drawable.ic_calendar, stringResource(R.string.workout_week), MaterialTheme.typography.titleMedium)
+    CardTitle(R.drawable.ic_calendar, stringResource(R.string.workout_week))
     Text(stringResource(R.string.workout_total, week.totalMinutes), style = MaterialTheme.typography.displaySmall)
     if (reference == null) {
         Body(stringResource(R.string.workout_blocked))

@@ -14,6 +14,7 @@ import io.github.arukoufx.vidalipe.core.MenuResult
 import io.github.arukoufx.vidalipe.core.Restriction
 import io.github.arukoufx.vidalipe.core.Results
 import io.github.arukoufx.vidalipe.core.Sex
+import io.github.arukoufx.vidalipe.core.WaterRules
 import io.github.arukoufx.vidalipe.core.WorkoutType
 import io.github.arukoufx.vidalipe.data.InvalidBackupException
 import io.github.arukoufx.vidalipe.data.MeasurementEntity
@@ -67,6 +68,8 @@ class StorageTest {
         dao.save(ShoppingCustomEntity(name = "Jabón"))
         dao.save(SleepEntity(20_001, 23 * 60, 7 * 60))
         repository.saveReminders(ReminderEntity(waterEnabled = true, waterDailyMl = 1600, sleepReminderMinute = 540))
+        repository.addWater(20_001, 250)
+        repository.addWater(20_001, 250)
         val image = File(app.cacheDir, "prueba.jpg")
         image.outputStream().use { Bitmap.createBitmap(40, 60, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, it) }
         repository.addPhoto(Uri.fromFile(image), 20_002)
@@ -79,6 +82,7 @@ class StorageTest {
         dao.workouts().first().map { it.copy(id = 0) },
         dao.shoppingCustom().first().map { it.copy(id = 0) },
         dao.sleep().first(),
+        dao.water().first(),
         dao.reminders().first(),
         dao.photos().first().map { it.epochDay },
     )
@@ -140,6 +144,13 @@ class StorageTest {
         assertEquals(7, (state.menu as MenuResult.Ready).days.size)
         assertTrue(state.shopping.isNotEmpty())
         assertTrue(state.shopping.none { it.food == Food.PEANUTS })
+    }
+
+    @Test fun `el agua anotada no baja de cero ni crece sin limite`() = runBlocking {
+        repository.addWater(1, -250)
+        assertEquals(0, dao.waterOn(1))
+        repository.addWater(1, 99_999)
+        assertEquals(WaterRules.MAX_NOTED_ML, dao.waterOn(1))
     }
 
     @Test fun `una condicion de seguridad deja sin menu ni compras`() {

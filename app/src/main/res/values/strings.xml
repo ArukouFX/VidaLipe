@@ -22,7 +22,7 @@
     <string name="range_inside">Dentro del rango de referencia.</string>
     <string name="range_above">Por encima del rango de referencia.</string>
     <string name="tab_home">Hoy</string>
-    <string name="tab_menu">Menú</string>
+    <string name="tab_menu">Comidas</string>
     <string name="tab_shopping">Compras</string>
     <string name="tab_progress">Progreso</string>
     <string name="tab_profile">Perfil</string>
@@ -40,13 +40,14 @@
     <string name="error_range">Escribe un número entre %1$s y %2$s.</string>
 
     <!-- Origen de los datos -->
-    <string name="origin_measured">Medido por ti</string>
-    <string name="origin_reported">Dato de tu informe</string>
-    <string name="origin_calculated">Calculado con tus medidas</string>
-    <string name="origin_estimated">Estimación</string>
+    <string name="origin_measured">Medido</string>
+    <string name="origin_reported">De tu informe</string>
+    <string name="origin_calculated">Calculado</string>
+    <string name="origin_estimated">Estimado</string>
 
     <!-- Bienvenida -->
     <string name="welcome_title">Te damos la bienvenida a VidaLipe</string>
+    <string name="welcome_slogan">Tu día, claro y simple</string>
     <string name="welcome_what">VidaLipe explica tus medidas en palabras simples y te ayuda a organizar comidas, compras y ejercicio.</string>
     <string name="welcome_privacy_title">Tus datos quedan aquí</string>
     <string name="welcome_privacy">La app no usa internet. Todo se guarda solo en este teléfono.</string>
@@ -57,17 +58,21 @@
     <!-- Inicio -->
     <string name="home_results">Mis resultados</string>
     <string name="today_date">%1$s, %2$s</string>
-    <string name="today_meals">Comidas de hoy</string>
-    <string name="today_menu_open">Ver menú completo</string>
+    <string name="today_results">Peso, cintura y energía, explicados</string>
+    <string name="today_meal">Próxima comida</string>
     <string name="today_menu_blocked">Consulta con un profesional</string>
     <string name="today_water">Agua</string>
     <string name="today_water_off">Alarma apagada</string>
     <string name="today_water_next">Próxima alarma: %1$s</string>
-    <string name="today_water_dose">Próxima alarma: %1$s, unos %2$d ml</string>
+    <string name="today_water_amount">%1$s de %2$s litros</string>
+    <string name="today_water_add">Anotar un vaso (%1$d ml)</string>
+    <string name="today_water_undo">Quitar un vaso</string>
+    <string name="today_water_alarm">Próximo aviso</string>
+    <string name="today_water_consult">Anotaste 4 litros o más. Para tomar más, consulta con un profesional.</string>
+    <string name="today_sleep_times">De %1$s a %2$s</string>
     <string name="today_sleep">Sueño</string>
-    <string name="today_sleep_none">Anotar la noche</string>
-    <string name="today_workout_none">Anotar ejercicio</string>
-    <string name="today_results">Peso, cintura y energía, explicados</string>
+    <string name="today_sleep_none">Hoy no hay registros</string>
+    <string name="today_workout_empty">Hoy no hay registros</string>
     <string name="home_disclaimer">VidaLipe es una guía general. No diagnostica ni reemplaza a un profesional.</string>
 
     <!-- Perfil -->
@@ -218,7 +223,7 @@
     <string name="loss_margin">No hay margen para comer menos de forma segura.</string>
 
     <!-- Menú -->
-    <string name="menu_title">Menú de la semana</string>
+    <string name="menu_title">Comidas</string>
     <string name="menu_today">%1$s (hoy)</string>
     <string name="menu_previous">Anterior</string>
     <string name="menu_next">Siguiente</string>
@@ -249,7 +254,7 @@
     <string name="role_snack">Frutos secos y semillas</string>
 
     <!-- Compras -->
-    <string name="shopping_title">Lista de compras</string>
+    <string name="shopping_title">Compras</string>
     <string name="shopping_intro">Para el menú de esta semana. Revisa primero lo que ya tienes en casa.</string>
     <string name="shopping_done">%1$d de %2$d comprados</string>
     <string name="shopping_why">Se usa en: %1$s.</string>
@@ -284,6 +289,7 @@
     <string name="tracking_variation">El peso puede cambiar hasta 2 kg en un día por el agua y la comida.</string>
     <string name="unit_kg">kg</string>
     <string name="unit_cm">cm</string>
+    <string name="unit_hours">h</string>
     <string name="weight_notice_title">Conviene consultar</string>
     <string name="weight_notice_5_percent" formatted="false">Bajaste 5 % o más en menos de un año. Si no lo buscabas, consulta con un médico.</string>
     <string name="weight_notice_fast">Estás bajando más de 1 kg por semana. Conviene ir más despacio y consultarlo.</string>
@@ -328,6 +334,35 @@
     <string name="intensity_vigorous">Intenso</string>
     <string name="intensity_vigorous_detail">Solo puedes decir pocas palabras seguidas.</string>
     <string name="workout_record">%1$s, %2$d min, %3$s</string>
+
+    <!-- Copia -->
+    <string name="backup_title">Guarda una copia</string>
+    <string name="backup_text">Pasó un mes sin una copia. Si pierdes el teléfono, solo una copia recupera tus datos.</string>
+    <string name="backup_go">Ir a guardar copia</string>
+    <string name="backup_later">Recordar en una semana</string>
+    <string name="backup_last">Última copia: %1$s</string>
+    <string name="backup_never">Todavía no hay copias</string>
+
+    <!-- Bloqueo -->
+    <string name="lock_title">Bloqueo de la app</string>
+    <string name="lock_text">Pide la huella, el PIN o el patrón de tu teléfono para abrir VidaLipe.</string>
+    <string name="lock_off">Apagado</string>
+    <string name="lock_on">Encendido</string>
+    <string name="lock_on_detail">Se bloquea al salir de la app por más de un minuto.</string>
+    <string name="lock_no_screen_lock">Tu teléfono no tiene PIN, patrón ni huella. Primero agrégalo en Ajustes, en la sección de pantalla de bloqueo.</string>
+    <string name="lock_warning_title">Antes de encenderlo</string>
+    <string name="lock_warning">VidaLipe no tiene una clave propia. Si olvidas la de tu teléfono, puede que debas borrarlo y pierdas tus datos. Guarda antes una copia fuera del teléfono.</string>
+    <string name="lock_screenshots">Con el bloqueo encendido no se pueden hacer capturas de pantalla de la app.</string>
+    <string name="lock_prompt">Abrir VidaLipe</string>
+    <string name="lock_locked">VidaLipe está bloqueada</string>
+    <string name="lock_locked_text">Usa la huella, el PIN o el patrón de tu teléfono.</string>
+    <string name="lock_unlock">Desbloquear</string>
+
+    <!-- Widget -->
+    <string name="widget_title">VidaLipe hoy</string>
+    <string name="widget_add">Agregar widget</string>
+    <string name="widget_detail">Comida, agua y ejercicio del día en la pantalla de inicio</string>
+    <string name="widget_sample_meal">Lentejas, arroz integral</string>
 
     <!-- Datos -->
     <string name="data_export_title">Guardar una copia</string>
@@ -423,7 +458,7 @@
     <string name="sleep_record">%1$s, de %2$s a %3$s</string>
 
     <!-- Otros -->
-    <string name="origin_noted">Anotado por ti</string>
+    <string name="origin_noted">Anotado</string>
     <string name="not_set">Sin indicar</string>
     <string name="restrictions_allergy_title">Si tienes alergia</string>
     <string name="data_warning_title">Tus datos están solo aquí</string>

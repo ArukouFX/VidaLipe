@@ -3,7 +3,9 @@ package io.github.arukoufx.vidalipe.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,9 +44,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -54,8 +63,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.arukoufx.vidalipe.R
@@ -70,6 +79,7 @@ fun Page(
     title: String,
     onBack: (() -> Unit)?,
     @DrawableRes icon: Int? = null,
+    brand: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -80,6 +90,7 @@ fun Page(
             .padding(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (brand) Brand()
         PageHeader(title, onBack, icon)
         content()
     }
@@ -112,11 +123,11 @@ private fun PageHeader(title: String, onBack: (() -> Unit)?, @DrawableRes icon: 
             }
         }
         Row(
-            Modifier.padding(top = if (onBack == null) 16.dp else 0.dp),
-            Arrangement.spacedBy(14.dp),
+            Modifier.padding(top = if (onBack == null) 12.dp else 0.dp),
+            Arrangement.spacedBy(12.dp),
             Alignment.CenterVertically,
         ) {
-            if (icon != null) IconBadge(icon, 52.dp)
+            if (icon != null) SectionIcon(icon, 34.dp)
             Text(
                 title,
                 Modifier.semantics { heading() },
@@ -127,30 +138,48 @@ private fun PageHeader(title: String, onBack: (() -> Unit)?, @DrawableRes icon: 
     }
 }
 
-/** Ícono dentro de un cuadro. Siempre va junto a un texto, por eso no lleva descripción propia. */
+/** Símbolo y nombre de la app. */
 @Composable
-fun IconBadge(@DrawableRes icon: Int, size: Dp = 44.dp) {
-    Box(
-        Modifier.size(size).background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.small),
-        Alignment.Center,
-    ) {
-        Icon(painterResource(icon), contentDescription = null, Modifier.size(size * 0.62f), MaterialTheme.colorScheme.primary)
-    }
+fun Brand() = Row(
+    Modifier.padding(top = 12.dp),
+    Arrangement.spacedBy(10.dp),
+    Alignment.CenterVertically,
+) {
+    Image(painterResource(R.drawable.ic_logo), contentDescription = null, Modifier.size(39.dp, 36.dp))
+    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
 }
 
-/** Ícono y texto en una línea. */
+/** Violeta: indica de qué trata. El naranja queda para lo que se puede tocar. Va siempre junto a un texto. */
 @Composable
-fun IconText(@DrawableRes icon: Int, text: String, style: TextStyle, modifier: Modifier = Modifier) {
-    Row(modifier, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        IconBadge(icon)
-        Text(text, Modifier.semantics { heading() }, style = style)
+fun SectionIcon(@DrawableRes icon: Int, size: Dp = 30.dp) =
+    Icon(painterResource(icon), contentDescription = null, Modifier.size(size), MaterialTheme.colorScheme.secondary)
+
+/** Encabezado de una tarjeta: ícono, título y de dónde sale el dato. */
+@Composable
+fun CardTitle(@DrawableRes icon: Int, text: String, origin: Origin? = null, tappable: Boolean = false) {
+    // Con letra grande, la etiqueta baja un renglón para no apretar el título.
+    val beside = LocalDensity.current.fontScale <= 1.15f
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        SectionIcon(icon)
+        Text(
+            text, Modifier.weight(1f).semantics { heading() },
+            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary,
+        )
+        if (origin != null && beside) OriginTag(origin)
+        if (tappable) OpensIcon()
     }
+    if (origin != null && !beside) OriginTag(origin)
 }
+
+/** Flecha naranja: la tarjeta abre otra pantalla. */
+@Composable
+private fun OpensIcon() =
+    Icon(painterResource(R.drawable.ic_next), contentDescription = null, Modifier.size(28.dp), MaterialTheme.colorScheme.primary)
 
 @Composable
 fun SectionTitle(text: String, @DrawableRes icon: Int? = null) {
     Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-        if (icon != null) IconBadge(icon)
+        if (icon != null) SectionIcon(icon)
         Text(
             text,
             Modifier.semantics { heading() },
@@ -254,32 +283,54 @@ fun NavRow(title: String, detail: String?, @DrawableRes icon: Int? = null, onCli
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceVariant,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             Arrangement.spacedBy(14.dp),
             Alignment.CenterVertically,
         ) {
-            if (icon != null) IconBadge(icon)
+            if (icon != null) SectionIcon(icon)
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleLarge)
+                Text(title, style = MaterialTheme.typography.titleMedium)
                 if (detail != null) Note(detail)
             }
+            OpensIcon()
         }
     }
 }
 
+/** Una opción entre pocas. El borde violeta marca la elegida. */
 @Composable
-fun Panel(content: @Composable ColumnScope.() -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+fun SegmentButton(text: String, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .heightIn(min = 54.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .background(if (selected) colors.primaryContainer else colors.background)
+            .border(2.dp, if (selected) colors.secondary else colors.outlineVariant, MaterialTheme.shapes.medium)
+            .selectable(selected, role = Role.RadioButton, onClick = onSelect)
+            .padding(8.dp),
+        Alignment.Center,
     ) {
-        Column(Modifier.padding(18.dp), Arrangement.spacedBy(8.dp), content = content)
+        Text(
+            text, color = if (selected) colors.onPrimaryContainer else colors.onBackground,
+            style = MaterialTheme.typography.titleMedium,
+        )
     }
+}
+
+/** Tarjeta. Con [onClick], toda la tarjeta abre otra pantalla. */
+@Composable
+fun Panel(onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val shape = MaterialTheme.shapes.medium
+    val color = MaterialTheme.colorScheme.surfaceVariant
+    val ink = MaterialTheme.colorScheme.onSurface
+    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    val body = @Composable { Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp), content = content) }
+    if (onClick == null) Surface(Modifier.fillMaxWidth(), shape, color, ink, border = border, content = body)
+    else Surface(onClick, Modifier.fillMaxWidth(), shape = shape, color = color, contentColor = ink, border = border, content = body)
 }
 
 /** Aviso importante: borde naranja y título, para no depender solo del color. */
@@ -293,7 +344,7 @@ fun Callout(title: String, content: @Composable ColumnScope.() -> Unit) {
         border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
     ) {
         Column(Modifier.padding(18.dp), Arrangement.spacedBy(8.dp)) {
-            IconText(R.drawable.ic_warning, title, MaterialTheme.typography.titleMedium)
+            CardTitle(R.drawable.ic_warning, title)
             content()
         }
     }
@@ -312,9 +363,8 @@ fun ResultPanel(
     visual: (@Composable () -> Unit)? = null,
 ) {
     Panel {
-        IconText(icon, title, MaterialTheme.typography.titleMedium)
+        CardTitle(icon, title, origin)
         Text(value, style = MaterialTheme.typography.displaySmall)
-        OriginTag(origin)
         visual?.invoke()
         if (summary != null) Body(summary)
         Details {
@@ -324,18 +374,38 @@ fun ResultPanel(
     }
 }
 
+/** De dónde sale el dato. El borde cortado y la palabra distinguen lo estimado de lo medido. */
 @Composable
 fun OriginTag(origin: Origin) {
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-    ) {
-        Text(
-            stringResource(origin.label()),
-            Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelMedium,
-        )
+    val color = MaterialTheme.colorScheme.outline
+    val dashed = origin == Origin.ESTIMATED
+    Text(
+        stringResource(origin.label()),
+        Modifier.drawBehind {
+            drawRoundRect(
+                color,
+                cornerRadius = CornerRadius(8.dp.toPx()),
+                style = Stroke(
+                    1.5.dp.toPx(),
+                    pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())) else null,
+                ),
+            )
+        }.padding(horizontal = 9.dp, vertical = 3.dp),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Avance hacia una cantidad. El número va siempre escrito al lado. */
+@Composable
+fun ProgressBar(fraction: Float) {
+    val track = MaterialTheme.colorScheme.primaryContainer
+    val fill = MaterialTheme.colorScheme.secondary
+    Canvas(Modifier.fillMaxWidth().height(12.dp)) {
+        val radius = CornerRadius(size.height / 2)
+        drawRoundRect(track, cornerRadius = radius)
+        val width = size.width * fraction.coerceIn(0f, 1f)
+        if (width > 0) drawRoundRect(fill, size = Size(width.coerceAtLeast(size.height), size.height), cornerRadius = radius)
     }
 }
 
@@ -382,7 +452,9 @@ fun ChoiceRow(
 }
 
 @Composable
-fun CheckRow(text: String, detail: String? = null, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun CheckRow(
+    text: String, detail: String? = null, checked: Boolean, crossed: Boolean = false, onChange: (Boolean) -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -393,7 +465,10 @@ fun CheckRow(text: String, detail: String? = null, checked: Boolean, onChange: (
     ) {
         Checkbox(checked, onCheckedChange = null, Modifier.padding(horizontal = 12.dp))
         Column {
-            Body(text)
+            Text(
+                text, style = MaterialTheme.typography.bodyLarge,
+                textDecoration = if (crossed && checked) TextDecoration.LineThrough else null,
+            )
             if (detail != null) Note(detail)
         }
     }

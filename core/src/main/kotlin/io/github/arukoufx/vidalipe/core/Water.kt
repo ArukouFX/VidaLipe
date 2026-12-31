@@ -30,6 +30,15 @@ object WaterRules {
     /** Tope por toma. Con una toma por hora queda lejos del máximo de 1,4 litros por hora de [Source.NIOSH_WATER]. */
     const val MAX_DOSE_ML = 500
 
+    /** Un vaso, para anotar lo que se toma. */
+    const val GLASS_ML = 250
+
+    /** Desde aquí se sugiere consultar: es el mismo tope que la meta propia. */
+    const val CONSULT_ML = 4000
+
+    /** Tope de lo anotado en un día, para que un error de dedo no deje un número absurdo. */
+    const val MAX_NOTED_ML = 10_000
+
     /**
      * Bebidas por día, en ml: 80 % del agua total que indica [Source.EFSA_WATER]
      * (2 litros en mujeres y 2,5 en hombres). El resto llega con la comida.

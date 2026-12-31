@@ -24,11 +24,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.arukoufx.vidalipe.AppState
 import io.github.arukoufx.vidalipe.AppViewModel
 import io.github.arukoufx.vidalipe.R
 import io.github.arukoufx.vidalipe.core.BlockReason
 import io.github.arukoufx.vidalipe.core.Goal
+import io.github.arukoufx.vidalipe.core.MealClock
 import io.github.arukoufx.vidalipe.core.MenuResult
 import io.github.arukoufx.vidalipe.core.Origin
 import io.github.arukoufx.vidalipe.core.Results
@@ -41,49 +43,46 @@ import kotlin.math.roundToInt
 
 /** «Hoy»: qué toca en el día. Cada fila muestra un solo dato y abre su sección. */
 @Composable
-fun HomeScreen(state: AppState, open: (Screen) -> Unit) = Page(stringResource(R.string.tab_home), null, R.drawable.ic_home) {
+fun HomeScreen(
+    state: AppState, viewModel: AppViewModel, open: (Screen) -> Unit,
+) = Page(stringResource(R.string.tab_home), null, R.drawable.ic_home, brand = true) {
     Text(
         stringResource(R.string.today_date, weekdayText(state.today), dateText(state.today)),
         style = MaterialTheme.typography.titleMedium,
     )
-    TodayMeals(state, open)
-
-    val reminders = state.stored.reminders?.takeIf { it.waterEnabled }
+    val backupDue by viewModel.backupDue.collectAsStateWithLifecycle()
+    if (backupDue) {
+        Panel {
+            CardTitle(R.drawable.ic_save, stringResource(R.string.backup_title))
+            Body(stringResource(R.string.backup_text))
+            MainButton(stringResource(R.string.backup_go)) { open(Screen.DATA) }
+            OtherButton(stringResource(R.string.backup_later)) { viewModel.snoozeBackup() }
+        }
+    }
     val now = currentTime()
-    val nextWater = reminders?.let { WaterRules.next(it.waterPlan(), now) }?.let { timeText(it.hour * 60 + it.minute) }
-    val dose = reminders?.let { WaterRules.doseMl(it.waterPlan()) }
-    TodayRow(
-        R.drawable.ic_water, R.string.today_water,
-        when {
-            nextWater == null -> stringResource(R.string.today_water_off)
-            dose == null -> stringResource(R.string.today_water_next, nextWater)
-            else -> stringResource(R.string.today_water_dose, nextWater, dose)
-        },
-    ) { open(Screen.WATER) }
+    NextMeal(state, now, open)
+    WaterCard(state, viewModel, now, open)
 
     val night = state.stored.sleep.firstOrNull { it.wakeDay == state.today }
-    TodayRow(
-        R.drawable.ic_sleep, R.string.today_sleep,
-        night?.let { SleepRules.duration(it.asleep, it.awake) }?.let { durationText(it) }
-            ?: stringResource(R.string.today_sleep_none),
-    ) { open(Screen.SLEEP) }
+    val slept = night?.let { SleepRules.duration(it.asleep, it.awake) }
+    Panel({ open(Screen.SLEEP) }) {
+        CardTitle(R.drawable.ic_sleep, stringResource(R.string.today_sleep), if (slept == null) null else Origin.NOTED, true)
+        if (slept == null) Body(stringResource(R.string.today_sleep_none))
+        else {
+            Text(durationText(slept), style = MaterialTheme.typography.displaySmall)
+            Note(stringResource(R.string.today_sleep_times, timeText(night.asleep), timeText(night.awake)))
+        }
+    }
 
     val minutes = state.stored.workouts.filter { it.epochDay == state.today }.sumOf { it.minutes }
-    TodayRow(
-        R.drawable.ic_walk, R.string.workout_title,
-        if (minutes == 0) stringResource(R.string.today_workout_none) else stringResource(R.string.duration_minutes, minutes),
-    ) { open(Screen.WORKOUT) }
-
-    TodayRow(
-        R.drawable.ic_results, R.string.home_results, stringResource(R.string.today_results),
-    ) { open(Screen.RESULTS) }
+    Panel({ open(Screen.WORKOUT) }) {
+        CardTitle(R.drawable.ic_walk, stringResource(R.string.workout_title), if (minutes == 0) null else Origin.NOTED, true)
+        if (minutes == 0) Body(stringResource(R.string.today_workout_empty))
+        else Text(stringResource(R.string.duration_minutes, minutes), style = MaterialTheme.typography.displaySmall)
+    }
     MainButton(stringResource(R.string.measure_title), icon = R.drawable.ic_add) { open(Screen.MEASURE) }
     Note(stringResource(R.string.home_disclaimer))
 }
-
-@Composable
-private fun TodayRow(@DrawableRes icon: Int, @StringRes title: Int, value: String, onClick: () -> Unit) =
-    NavRow(stringResource(title), value, icon, onClick)
 
 /** La hora, al día mientras la pantalla está a la vista. */
 @Composable
@@ -104,31 +103,44 @@ private fun currentTime(): LocalDateTime {
 }
 
 @Composable
-private fun TodayMeals(state: AppState, open: (Screen) -> Unit) {
+private fun NextMeal(state: AppState, now: LocalDateTime, open: (Screen) -> Unit) = Panel({ open(Screen.MENU) }) {
     val menu = state.menu
     if (menu !is MenuResult.Ready) {
+        CardTitle(R.drawable.ic_menu, stringResource(R.string.today_meal), tappable = true)
         val text = if (state.results is Results.Blocked) R.string.today_menu_blocked else R.string.menu_not_enough_title
-        NavRow(stringResource(R.string.today_meals), stringResource(text), R.drawable.ic_menu) { open(Screen.MENU) }
-        return
+        Body(stringResource(text))
+        return@Panel
     }
     val day = menu.days[(state.today - WorkoutTracking.weekStart(state.today)).toInt()]
-    Panel {
-        SectionTitle(stringResource(R.string.today_meals))
-        day.meals.forEach { meal ->
-            Row(
-                Modifier.padding(vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconBadge(meal.type.icon())
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(meal.type.label()), style = MaterialTheme.typography.titleMedium)
-                    // Solo lo principal: el resto está en el menú.
-                    Note(meal.portions.take(2).map { stringResource(it.food.label()) }.joinToString(", "))
-                }
-            }
-        }
-        OtherButton(stringResource(R.string.today_menu_open), icon = R.drawable.ic_menu) { open(Screen.MENU) }
+    val meal = day.meals.first { it.type == MealClock.mealAt(now.hour * 60 + now.minute) }
+    CardTitle(meal.type.icon(), stringResource(R.string.today_meal), tappable = true)
+    Text(stringResource(meal.type.label()), style = MaterialTheme.typography.displaySmall)
+    Body(meal.portions.map { stringResource(it.food.label()) }.joinToString(", "))
+}
+
+@Composable
+private fun WaterCard(state: AppState, viewModel: AppViewModel, now: LocalDateTime, open: (Screen) -> Unit) = Panel {
+    val noted = state.waterToday
+    val goal = state.waterGoal
+    CardTitle(R.drawable.ic_water, stringResource(R.string.today_water), Origin.NOTED)
+    val amount = (noted / 1000.0).text(2)
+    Text(
+        if (goal == null) stringResource(R.string.liters, amount)
+        else stringResource(R.string.today_water_amount, amount, (goal / 1000.0).text(2)),
+        style = MaterialTheme.typography.displaySmall,
+    )
+    if (goal != null) ProgressBar(noted / goal.toFloat())
+    if (noted >= WaterRules.CONSULT_ML) Body(stringResource(R.string.today_water_consult))
+    MainButton(stringResource(R.string.today_water_add, WaterRules.GLASS_ML), icon = R.drawable.ic_add) {
+        viewModel.addWater(WaterRules.GLASS_ML)
     }
+    if (noted > 0) OtherButton(stringResource(R.string.today_water_undo)) { viewModel.addWater(-WaterRules.GLASS_ML) }
+    val next = state.stored.reminders?.takeIf { it.waterEnabled }?.let { WaterRules.next(it.waterPlan(), now) }
+    NavRow(
+        stringResource(R.string.today_water_alarm),
+        next?.let { timeText(it.hour * 60 + it.minute) } ?: stringResource(R.string.lock_off),
+        R.drawable.ic_alarm,
+    ) { open(Screen.WATER) }
 }
 
 @Composable

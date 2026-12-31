@@ -32,6 +32,7 @@ data class Snapshot(
     val custom: List<ShoppingCustomEntity>,
     val sleep: List<SleepEntity> = emptyList(),
     val reminders: ReminderEntity? = null,
+    val water: List<WaterEntity> = emptyList(),
 )
 
 class InvalidBackupException(cause: Throwable? = null) : IOException("Copia no válida", cause)
@@ -136,6 +137,7 @@ object Backup {
         put("fotos", s.photos.toArray { put("dia", it.epochDay); put("archivo", it.fileName) })
         put("comprasPropias", s.custom.toArray { put("nombre", it.name); put("comprado", it.checked) })
         put("sueno", s.sleep.toArray { put("dia", it.wakeDay); put("durmio", it.asleep); put("desperto", it.awake) })
+        put("agua", s.water.toArray { put("dia", it.epochDay); put("ml", it.ml) })
         s.reminders?.let { r ->
             // La música elegida no se copia: es un permiso de este teléfono.
             put("avisos", JSONObject().apply {
@@ -198,6 +200,10 @@ object Backup {
             sleep = json.getJSONArray("sueno").objects().map {
                 SleepEntity(it.day("dia"), it.minute("durmio"), it.minute("desperto"))
                     .also { night -> requireNotNull(SleepRules.duration(night.asleep, night.awake)) }
+            },
+            // Las copias de la 0.2.0 o anteriores no tienen agua.
+            water = json.optJSONArray("agua")?.objects().orEmpty().map {
+                WaterEntity(it.day("dia"), it.getInt("ml").also { ml -> require(ml in 0..WaterRules.MAX_NOTED_ML) })
             },
             reminders = json.optJSONObject("avisos")?.let { r ->
                 ReminderEntity(

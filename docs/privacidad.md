@@ -7,6 +7,8 @@
 - La foto del informe se borra después de leerla. Tampoco se guarda el texto leído.
 - Las fotos de cuerpo se guardan reducidas y sin ubicación. Esa pantalla bloquea las capturas.
 - La cámara es la app del teléfono: algunos modelos guardan otra copia en la galería, que puede subirse a la nube si esa opción está activa.
+- El widget se ve sin desbloquear la app: muestra comida, agua y ejercicio, nunca peso, medidas, fotos ni condiciones de salud.
+- El bloqueo opcional usa la huella, el PIN o el patrón del teléfono. La app no recibe ni guarda esa clave. Si el teléfono deja de tener una, la app abre sin pedirla.
 
 ## Permisos
 

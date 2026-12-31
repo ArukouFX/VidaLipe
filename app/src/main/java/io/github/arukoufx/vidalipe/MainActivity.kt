@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.arukoufx.vidalipe.ui.AppRoot
+import io.github.arukoufx.vidalipe.ui.LockGate
 import io.github.arukoufx.vidalipe.ui.VidaTheme
 
 class MainActivity : ComponentActivity() {
@@ -29,7 +30,7 @@ class MainActivity : ComponentActivity() {
                 val style = if (soft) SystemBarStyle.light(transparent, transparent) else SystemBarStyle.dark(transparent)
                 enableEdgeToEdge(style, style)
             }
-            VidaTheme(soft) { AppRoot(viewModel) }
+            VidaTheme(soft) { LockGate(viewModel) { AppRoot(viewModel) } }
         }
     }
 

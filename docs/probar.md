@@ -33,7 +33,7 @@ Copia `app/build/outputs/apk/prueba/app-prueba.apk` al teléfono, ábrelo y acep
 - [ ] Con la letra más grande del teléfono no se corta ningún texto.
 
 **Orientación**
-- [ ] «Hoy» muestra las comidas, la próxima toma de agua, el sueño y el ejercicio del día.
+- [ ] «Hoy» muestra la próxima comida, el agua, el sueño y el ejercicio del día.
 - [ ] La barra de abajo marca la sección en la que estás.
 - [ ] «Ver más» muestra la explicación y la fuente.
 
@@ -52,6 +52,19 @@ Copia `app/build/outputs/apk/prueba/app-prueba.apk` al teléfono, ábrelo y acep
 - [ ] «Detener» y «Avisar en 10 minutos» funcionan.
 - [ ] Sigue sonando a su hora después de reiniciar el teléfono y desbloquearlo.
 - [ ] Al día siguiente vuelve a sonar. Si no, quita a VidaLipe de las apps suspendidas en *Batería*.
+
+**Agua anotada**
+- [ ] «Anotar un vaso» suma 250 ml en «Hoy» y «Quitar un vaso» los resta.
+
+**Widget**
+- [ ] «Perfil», «Agregar widget» lo pone en la pantalla de inicio.
+- [ ] Muestra la comida, el próximo aviso de agua y el ejercicio de hoy.
+- [ ] Al anotar ejercicio en la app, el widget se actualiza.
+
+**Bloqueo**
+- [ ] Al encenderlo, la app pide la huella o el PIN del teléfono al abrir.
+- [ ] Vuelve a pedirlos después de más de un minuto fuera de la app.
+- [ ] En la lista de apps recientes no se ve el contenido.
 
 **Sueño**
 - [ ] El recordatorio llega cerca de la hora elegida.

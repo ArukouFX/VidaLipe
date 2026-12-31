@@ -3,16 +3,34 @@ package io.github.arukoufx.vidalipe.data
 import android.content.Context
 import android.net.Uri
 import androidx.room.withTransaction
+import io.github.arukoufx.vidalipe.Stored
 import io.github.arukoufx.vidalipe.core.Food
+import io.github.arukoufx.vidalipe.core.WaterRules
 import io.github.arukoufx.vidalipe.reminders.Reminders
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 class Repository(private val context: Context, private val database: VidaDatabase) {
     val dao = database.dao()
     val photos = PhotoStore(context)
+
+    /** Todos los datos guardados. Vuelve a emitir con cada cambio. */
+    fun stored(): Flow<Stored> = combine(
+        combine(dao.profile(), dao.measurements(), dao.foodPreferences()) { p, m, f -> Stored(p, m, f) },
+        combine(dao.workouts(), dao.photos()) { w, p -> w to p },
+        combine(dao.shoppingChecks(), dao.shoppingCustom()) { c, s -> c to s },
+        combine(dao.sleep(), dao.reminders()) { s, r -> s to r },
+        combine(dao.water(), dao.swaps()) { w, m -> w to m },
+    ) { base, (workouts, photos), (checks, custom), (sleep, reminders), (water, swaps) ->
+        base.copy(
+            workouts = workouts, photos = photos, checks = checks, custom = custom,
+            sleep = sleep, reminders = reminders, water = water, swaps = swaps,
+        )
+    }
 
     suspend fun setPreference(food: Food, accepted: Boolean?) {
         if (accepted == null) dao.deletePreference(food) else dao.save(FoodPreferenceEntity(food, accepted))
@@ -21,6 +39,11 @@ class Repository(private val context: Context, private val database: VidaDatabas
     suspend fun setChecked(rotation: Int, food: Food, checked: Boolean) = database.withTransaction {
         dao.deleteOldChecks(rotation)
         if (checked) dao.insert(ShoppingCheckEntity(rotation, food)) else dao.deleteCheck(rotation, food)
+    }
+
+    /** Suma o resta agua anotada en el día. */
+    suspend fun addWater(epochDay: Long, ml: Int) = database.withTransaction {
+        dao.save(WaterEntity(epochDay, ((dao.waterOn(epochDay) ?: 0) + ml).coerceIn(0, WaterRules.MAX_NOTED_ML)))
     }
 
     suspend fun addPhoto(uri: Uri, epochDay: Long) = withContext(Dispatchers.IO) {
@@ -54,6 +77,7 @@ class Repository(private val context: Context, private val database: VidaDatabas
                 snapshot.photos.forEach { dao.insert(it) }
                 snapshot.custom.forEach { dao.save(it) }
                 snapshot.sleep.forEach { dao.save(it) }
+                snapshot.water.forEach { dao.save(it) }
                 snapshot.reminders?.let { dao.save(it) }
             }
         } catch (e: Exception) {
@@ -86,6 +110,8 @@ class Repository(private val context: Context, private val database: VidaDatabas
         dao.clearCustom()
         dao.clearSleep()
         dao.clearReminders()
+        dao.clearWater()
+        dao.clearSwaps()
     }
 
     private suspend fun snapshot() = Snapshot(
@@ -97,5 +123,6 @@ class Repository(private val context: Context, private val database: VidaDatabas
         custom = dao.shoppingCustom().first(),
         sleep = dao.sleep().first(),
         reminders = dao.reminders().first(),
+        water = dao.water().first(),
     )
 }

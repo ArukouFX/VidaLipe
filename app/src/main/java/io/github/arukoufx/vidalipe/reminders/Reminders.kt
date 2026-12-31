@@ -16,12 +16,13 @@ import io.github.arukoufx.vidalipe.VidaApp
 import io.github.arukoufx.vidalipe.core.SleepRules
 import io.github.arukoufx.vidalipe.core.WaterRules
 import io.github.arukoufx.vidalipe.data.ReminderEntity
+import io.github.arukoufx.vidalipe.widget.TodayWidget
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
-import java.time.ZoneId
 
 /** Programa la alarma de agua y el recordatorio de sueño. Cada aviso deja programado el siguiente. */
 object Reminders {
@@ -118,6 +119,7 @@ class ReminderReceiver : BroadcastReceiver() {
                     Reminders.ACTION_SLEEP -> if (settings?.sleepReminderMinute != null) notifySleep(app)
                 }
                 Reminders.schedule(app, settings)
+                TodayWidget.refresh(app)
             } finally {
                 result.finish()
             }

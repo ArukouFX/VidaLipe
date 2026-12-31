@@ -5,12 +5,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,17 +28,19 @@ import io.github.arukoufx.vidalipe.core.Restriction
 import io.github.arukoufx.vidalipe.core.Sex
 import io.github.arukoufx.vidalipe.core.Source
 import io.github.arukoufx.vidalipe.data.ProfileEntity
+import io.github.arukoufx.vidalipe.widget.TodayWidget
 import java.time.LocalDate
 
 @Composable
-fun WelcomeScreen(onStart: () -> Unit) = Page(stringResource(R.string.welcome_title), null) {
+fun WelcomeScreen(onStart: () -> Unit) = Page(stringResource(R.string.welcome_title), null, brand = true) {
+    Text(stringResource(R.string.welcome_slogan), style = MaterialTheme.typography.titleMedium)
     Body(stringResource(R.string.welcome_what))
     Panel {
-        IconText(R.drawable.ic_lock, stringResource(R.string.welcome_privacy_title), MaterialTheme.typography.titleLarge)
+        CardTitle(R.drawable.ic_lock, stringResource(R.string.welcome_privacy_title))
         Body(stringResource(R.string.welcome_privacy))
     }
     Panel {
-        IconText(R.drawable.ic_health, stringResource(R.string.welcome_health_title), MaterialTheme.typography.titleLarge)
+        CardTitle(R.drawable.ic_health, stringResource(R.string.welcome_health_title))
         Body(stringResource(R.string.welcome_health))
     }
     MainButton(stringResource(R.string.welcome_start), onClick = onStart)
@@ -194,7 +198,23 @@ fun ProfileScreen(state: AppState, viewModel: AppViewModel, open: (Screen) -> Un
             stringResource(if (soft) R.string.colors_soft else R.string.colors_neon),
             R.drawable.ic_palette,
         ) { open(Screen.COLORS) }
-        NavRow(stringResource(R.string.data_title), null, R.drawable.ic_save) { open(Screen.DATA) }
+        val lock by viewModel.lockEnabled.collectAsStateWithLifecycle()
+        NavRow(
+            stringResource(R.string.lock_title), stringResource(if (lock) R.string.lock_on else R.string.lock_off),
+            R.drawable.ic_lock,
+        ) { open(Screen.LOCK) }
+        val context = LocalContext.current
+        if (TodayWidget.canPin(context)) {
+            NavRow(stringResource(R.string.widget_add), stringResource(R.string.widget_detail), R.drawable.ic_widget) {
+                TodayWidget.pin(context)
+            }
+        }
+        val last by viewModel.lastBackup.collectAsStateWithLifecycle()
+        NavRow(
+            stringResource(R.string.data_title),
+            last?.let { stringResource(R.string.backup_last, dateText(it)) } ?: stringResource(R.string.backup_never),
+            R.drawable.ic_save,
+        ) { open(Screen.DATA) }
         NavRow(stringResource(R.string.sources_title), null, R.drawable.ic_book) { open(Screen.SOURCES) }
     }
 }

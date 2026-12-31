@@ -94,7 +94,7 @@ private fun DayPager(state: AppState, days: List<DayMenu>) {
     }
     day.meals.forEach { meal ->
         Panel {
-            IconText(meal.type.icon(), stringResource(meal.type.label()), MaterialTheme.typography.titleLarge)
+            CardTitle(meal.type.icon(), stringResource(meal.type.label()))
             meal.portions.forEach { portion ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(portion.food.role.icon()), null, Modifier.size(26.dp), MaterialTheme.colorScheme.secondary)
@@ -104,9 +104,8 @@ private fun DayPager(state: AppState, days: List<DayMenu>) {
         }
     }
     Panel {
-        IconText(R.drawable.ic_energy, stringResource(R.string.menu_total), MaterialTheme.typography.titleMedium)
+        CardTitle(R.drawable.ic_energy, stringResource(R.string.menu_total), Origin.ESTIMATED)
         Body(stringResource(R.string.menu_energy, day.kcal.roundedKcal(), day.proteinGrams))
-        OriginTag(Origin.ESTIMATED)
         Note(stringResource(R.string.menu_raw))
         Details { Note(stringResource(R.string.source, Source.USDA_SR28.citation)) }
     }
@@ -194,7 +193,7 @@ fun ShoppingScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit)
                     amountText(item.food, item.totalGrams, item.units),
                 )
                 Panel {
-                    CheckRow(title, reasonText(state, item), item.food in state.checked) { viewModel.setChecked(item.food, it) }
+                    CheckRow(title, reasonText(state, item), item.food in state.checked, crossed = true) { viewModel.setChecked(item.food, it) }
                 }
             }
         }

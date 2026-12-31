@@ -2,6 +2,10 @@
 <resources>
     <color name="window_background">#120A1F</color>
     <color name="icon_background">#120A1F</color>
+    <!-- Vista previa del widget: iguales a Palette.neon. -->
+    <color name="widget_accent">#C58BFF</color>
+    <color name="widget_text">#F5EEFF</color>
+    <color name="widget_detail">#D5C6E8</color>
     <style name="Theme.VidaLipe" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
         <!-- Sin animación al abrir o cerrar la pantalla. -->

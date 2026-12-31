@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -58,7 +60,7 @@ private val forms = setOf(Screen.MEASURE, Screen.BASICS, Screen.HEALTH, Screen.W
 
 enum class Screen {
     HOME, MEASURE, RESULTS, MENU, FOODS, SHOPPING, TRACKING, WEIGHT, WAIST, PHOTOS, WORKOUT, WATER, SLEEP,
-    PROFILE, BASICS, HEALTH, ACTIVITY, RESTRICTIONS, COLORS, DATA, SOURCES,
+    PROFILE, BASICS, HEALTH, ACTIVITY, RESTRICTIONS, COLORS, DATA, LOCK, SOURCES,
 }
 
 /** Navegación simple: una pila de pantallas, sin animaciones. */
@@ -122,7 +124,7 @@ private fun AppContent(state: AppState, viewModel: AppViewModel) {
         Box(Modifier.weight(1f)) {
             saved.SaveableStateProvider(keyOf(stack.lastIndex)) {
                 when (current) {
-                    Screen.HOME -> HomeScreen(state, open)
+                    Screen.HOME -> HomeScreen(state, viewModel, open)
                     Screen.MEASURE -> MeasureScreen(state, viewModel, back)
                     Screen.RESULTS -> ResultsScreen(state, viewModel, open, back)
                     Screen.MENU -> MenuScreen(state, viewModel, open, back)
@@ -148,6 +150,7 @@ private fun AppContent(state: AppState, viewModel: AppViewModel) {
                     Screen.RESTRICTIONS -> RestrictionsScreen(profile, viewModel, back)
                     Screen.COLORS -> ColorsScreen(viewModel, back)
                     Screen.DATA -> DataScreen(viewModel, back)
+                    Screen.LOCK -> LockSettingsScreen(viewModel, back)
                     Screen.SOURCES -> SourcesScreen(back)
                 }
             }
@@ -167,29 +170,36 @@ private fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) {
     // La letra de la barra crece muy poco: con cinco secciones, más grande se corta. El resto de la app no tiene tope.
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.05f))) {
-        Row(
-            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).selectableGroup().padding(horizontal = 2.dp, vertical = 6.dp),
-        ) {
-            Tab.entries.forEach { tab ->
-                val active = tab == selected
-                val color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .heightIn(min = 64.dp)
-                        .background(
-                            if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                            MaterialTheme.shapes.small,
+        Column {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).selectableGroup().padding(horizontal = 2.dp, vertical = 6.dp),
+            ) {
+                Tab.entries.forEach { tab ->
+                    val active = tab == selected
+                    val color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 64.dp)
+                            .background(
+                                if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                                MaterialTheme.shapes.small,
+                            )
+                            .border(
+                                2.dp, if (active) MaterialTheme.colorScheme.secondary else Color.Transparent,
+                                MaterialTheme.shapes.small,
+                            )
+                            .selectable(active, role = Role.Tab) { onSelect(tab) },
+                        Arrangement.Center,
+                        Alignment.CenterHorizontally,
+                    ) {
+                        Icon(painterResource(tab.icon), contentDescription = null, Modifier.size(28.dp), color)
+                        Text(
+                            stringResource(tab.label), color = color,
+                            style = MaterialTheme.typography.labelMedium, maxLines = 1,
                         )
-                        .selectable(active, role = Role.Tab) { onSelect(tab) },
-                    Arrangement.Center,
-                    Alignment.CenterHorizontally,
-                ) {
-                    Icon(painterResource(tab.icon), contentDescription = null, Modifier.size(28.dp), color)
-                    Text(
-                        stringResource(tab.label), color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else color,
-                        style = MaterialTheme.typography.labelMedium, maxLines = 1,
-                    )
+                    }
                 }
             }
         }
