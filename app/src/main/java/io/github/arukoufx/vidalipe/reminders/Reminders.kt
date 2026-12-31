@@ -18,6 +18,7 @@ import io.github.arukoufx.vidalipe.core.WaterRules
 import io.github.arukoufx.vidalipe.data.ReminderEntity
 import io.github.arukoufx.vidalipe.widget.TodayWidget
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -113,7 +114,8 @@ class ReminderReceiver : BroadcastReceiver() {
             try {
                 val settings = app.repository.dao.reminders().first()
                 when (action) {
-                    Reminders.ACTION_WATER -> if (settings?.waterEnabled == true) {
+                    // También frena una alarma pospuesta o atrasada que cae en las horas de sueño.
+                    Reminders.ACTION_WATER -> if (settings?.waterEnabled == true && !isAsleep(settings)) {
                         ContextCompat.startForegroundService(app, Intent(app, WaterAlarmService::class.java))
                     }
                     Reminders.ACTION_SLEEP -> if (settings?.sleepReminderMinute != null) notifySleep(app)
@@ -125,6 +127,9 @@ class ReminderReceiver : BroadcastReceiver() {
             }
         }
     }
+
+    private fun isAsleep(settings: ReminderEntity): Boolean =
+        LocalTime.now().let { it.hour * 60 + it.minute } in settings.sleepHours()
 
     private fun notifySleep(context: Context) {
         Reminders.createChannels(context)

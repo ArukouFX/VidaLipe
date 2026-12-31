@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "0949ee61bcdadc63f0a08017d9cdc8b0",
+    "identityHash": "5507a5c05cf56b00ca592bdbf675e159",
     "entities": [
       {
         "tableName": "profile",
@@ -293,7 +293,7 @@
       },
       {
         "tableName": "reminder",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `waterEnabled` INTEGER NOT NULL, `waterStart` INTEGER NOT NULL, `waterEnd` INTEGER NOT NULL, `waterInterval` INTEGER NOT NULL, `waterDailyMl` INTEGER, `waterSound` TEXT, `waterVibrates` INTEGER NOT NULL, `sleepReminderMinute` INTEGER, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `waterEnabled` INTEGER NOT NULL, `waterStart` INTEGER NOT NULL, `waterEnd` INTEGER NOT NULL, `waterInterval` INTEGER NOT NULL, `waterDailyMl` INTEGER, `waterSound` TEXT, `waterVibrates` INTEGER NOT NULL, `sleepReminderMinute` INTEGER, `asleepFrom` INTEGER NOT NULL DEFAULT 1380, `asleepUntil` INTEGER NOT NULL DEFAULT 420, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -345,6 +345,20 @@
             "fieldPath": "sleepReminderMinute",
             "columnName": "sleepReminderMinute",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "asleepFrom",
+            "columnName": "asleepFrom",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "1380"
+          },
+          {
+            "fieldPath": "asleepUntil",
+            "columnName": "asleepUntil",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "420"
           }
         ],
         "primaryKey": {
@@ -485,7 +499,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0949ee61bcdadc63f0a08017d9cdc8b0')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5507a5c05cf56b00ca592bdbf675e159')"
     ]
   }
 }

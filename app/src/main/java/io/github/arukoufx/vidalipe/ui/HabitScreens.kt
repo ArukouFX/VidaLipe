@@ -84,6 +84,9 @@ fun WaterScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
     var start by rememberSaveable { mutableIntStateOf(saved.waterStart) }
     var end by rememberSaveable { mutableIntStateOf(saved.waterEnd) }
     var interval by rememberSaveable { mutableIntStateOf(saved.waterInterval) }
+    var asleep by rememberSaveable { mutableIntStateOf(saved.asleepFrom) }
+    var awake by rememberSaveable { mutableIntStateOf(saved.asleepUntil) }
+    val usual = SleepRules.usualHours(state.stored.sleep.map { SleepNight(it.wakeDay, it.asleep, it.awake) }, state.today)
     var vibrates by rememberSaveable { mutableStateOf(saved.waterVibrates) }
     var sound by rememberSaveable { mutableStateOf(saved.waterSound) }
     var denied by rememberSaveable { mutableStateOf(false) }
@@ -92,7 +95,7 @@ fun WaterScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
     val draft = saved.copy(
         waterEnabled = true, waterStart = start, waterEnd = end, waterInterval = interval,
         waterDailyMl = valueOf(Field.WATER_LITERS, amount)?.let { (it * 1000).roundToInt() },
-        waterVibrates = vibrates, waterSound = sound,
+        waterVibrates = vibrates, waterSound = sound, asleepFrom = asleep, asleepUntil = awake,
     )
     val problem = WaterRules.problem(draft.waterPlan())
     val activate = rememberNotificationRequest({ denied = true }) {
@@ -140,8 +143,20 @@ fun WaterScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
         TimeRow(stringResource(R.string.water_start), start) { start = it }
         TimeRow(stringResource(R.string.water_end), end) { end = it }
 
+        SectionTitle(stringResource(R.string.water_sleep_title), R.drawable.ic_sleep)
+        Body(stringResource(R.string.water_sleep_text))
+        TimeRow(stringResource(R.string.water_sleep_from), asleep) { asleep = it }
+        TimeRow(stringResource(R.string.water_sleep_until), awake) { awake = it }
+        if (usual != null && (usual.asleep != asleep || usual.awake != awake)) {
+            OtherButton(stringResource(R.string.water_sleep_usual, timeText(usual.asleep), timeText(usual.awake))) {
+                asleep = usual.asleep
+                awake = usual.awake
+            }
+        }
+
         when (problem) {
             WaterProblem.SCHEDULE -> ErrorText(stringResource(R.string.water_problem_schedule))
+            WaterProblem.ALL_ASLEEP -> ErrorText(stringResource(R.string.water_problem_asleep))
             WaterProblem.DOSE_TOO_LARGE -> ErrorText(stringResource(R.string.water_problem_dose, WaterRules.MAX_DOSE_ML))
             null -> Panel {
                 Body(stringResource(R.string.water_summary, WaterRules.times(draft.waterPlan()).size))

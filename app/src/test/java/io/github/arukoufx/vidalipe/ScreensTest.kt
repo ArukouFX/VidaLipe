@@ -172,6 +172,8 @@ class ScreensTest {
         tap("Próximo aviso")
         wait("1,6 litros")
         shot("12-agua")
+        rule.onAllNodes(hasText("Me despierto a las", substring = true)).onFirst().performScrollTo()
+        shot("12b-agua-sueno")
         tap("Volver")
         tap("Sueño")
         wait("Todavía no hay noches")

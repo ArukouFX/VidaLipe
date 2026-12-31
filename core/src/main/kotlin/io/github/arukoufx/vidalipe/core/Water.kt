@@ -14,11 +14,16 @@ data class WaterPlan(
     val intervalMinutes: Int,
     /** Cantidad diaria elegida por la persona. `null`: solo recordar, sin cantidades. */
     val dailyMl: Int?,
+    /** Horas de sueño, en las que nunca suena. `null`: no hay. */
+    val sleep: SleepHours? = null,
 )
 
 enum class WaterProblem {
     /** La hora final debe ser posterior a la inicial. */
     SCHEDULE,
+
+    /** Todas las alarmas caen en las horas de sueño. */
+    ALL_ASLEEP,
 
     /** Quedarían más de [WaterRules.MAX_DOSE_ML] por toma. */
     DOSE_TOO_LARGE,
@@ -54,7 +59,7 @@ object WaterRules {
 
     fun times(plan: WaterPlan): List<MinuteOfDay> =
         if (plan.endMinute < plan.startMinute) emptyList()
-        else (plan.startMinute..plan.endMinute step plan.intervalMinutes).toList()
+        else (plan.startMinute..plan.endMinute step plan.intervalMinutes).filter { plan.sleep?.contains(it) != true }
 
     /** Cantidad por toma, redondeada hacia arriba a 10 ml. */
     fun doseMl(plan: WaterPlan): Int? {
@@ -66,6 +71,7 @@ object WaterRules {
 
     fun problem(plan: WaterPlan): WaterProblem? = when {
         plan.endMinute <= plan.startMinute -> WaterProblem.SCHEDULE
+        times(plan).isEmpty() -> WaterProblem.ALL_ASLEEP
         (doseMl(plan) ?: 0) > MAX_DOSE_ML -> WaterProblem.DOSE_TOO_LARGE
         else -> null
     }

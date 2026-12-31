@@ -77,7 +77,7 @@ class WaterAlarmService : Service() {
         ringing.value = true
         scope.launch {
             val settings = (application as VidaApp).repository.dao.reminders().first()
-            val dose = settings?.let { WaterRules.doseMl(it.waterPlan()) }
+            val dose = settings?.let { WaterRules.doseMl(it.waterPlan())?.coerceAtMost(WaterRules.MAX_DOSE_ML) }
             getSystemService(NotificationManager::class.java)
                 .notify(Reminders.NOTIFICATION_WATER, notification(dose, ringing = true))
             if (settings?.waterVibrates != false) vibrate()

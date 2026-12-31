@@ -540,6 +540,12 @@
     <string name="water_end">Última alarma</string>
     <string name="water_summary">Alarmas por día: %1$d</string>
     <string name="water_dose">En cada alarma: unos %1$d ml</string>
+    <string name="water_sleep_title">Horas de sueño, sin alarma</string>
+    <string name="water_sleep_text">La alarma de agua nunca suena entre estas horas.</string>
+    <string name="water_sleep_from">Me duermo a las</string>
+    <string name="water_sleep_until">Me despierto a las</string>
+    <string name="water_sleep_usual">Usar mis noches anotadas: %1$s a %2$s</string>
+    <string name="water_problem_asleep">Todas las alarmas caen en tus horas de sueño. Cambia el horario.</string>
     <string name="water_problem_schedule">La última alarma debe ser más tarde que la primera.</string>
     <string name="water_problem_dose">Quedan más de %1$d ml por vez. Avisa más seguido o amplía el horario.</string>
     <string name="water_sound_title">Sonido</string>

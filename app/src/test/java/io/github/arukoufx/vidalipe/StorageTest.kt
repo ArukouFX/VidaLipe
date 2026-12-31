@@ -71,7 +71,7 @@ class StorageTest {
         dao.insert(WorkoutEntity(epochDay = 20_001, type = WorkoutType.WALK, minutes = 30, intensity = Intensity.MODERATE))
         dao.save(ShoppingCustomEntity(name = "Jabón"))
         dao.save(SleepEntity(20_001, 23 * 60, 7 * 60))
-        repository.saveReminders(ReminderEntity(waterEnabled = true, waterDailyMl = 1600, sleepReminderMinute = 540))
+        repository.saveReminders(ReminderEntity(waterEnabled = true, waterDailyMl = 1600, sleepReminderMinute = 540, asleepFrom = 30, asleepUntil = 510))
         dao.save(ExercisePlanEntity(cleared = true, seated = true, startDay = 20_000))
         repository.addWater(20_001, 250)
         repository.addWater(20_001, 250)

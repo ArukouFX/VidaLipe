@@ -155,6 +155,8 @@ object Backup {
                 putOpt("aguaMl", r.waterDailyMl)
                 put("aguaVibra", r.waterVibrates)
                 putOpt("suenoHora", r.sleepReminderMinute)
+                put("duermeDesde", r.asleepFrom)
+                put("duermeHasta", r.asleepUntil)
             })
         }
     }
@@ -227,7 +229,10 @@ object Backup {
                     waterDailyMl = if (r.has("aguaMl")) r.getInt("aguaMl").also { require(it in 500..4000) } else null,
                     waterVibrates = r.getBoolean("aguaVibra"),
                     sleepReminderMinute = if (r.has("suenoHora")) r.minute("suenoHora") else null,
-                ).also { value -> require(WaterRules.problem(value.waterPlan()) == null) }
+                ).let {
+                    // Las copias anteriores a la 0.4.0 no tienen horas de sueño.
+                    if (r.has("duermeDesde")) it.copy(asleepFrom = r.minute("duermeDesde"), asleepUntil = r.minute("duermeHasta")) else it
+                }.also { value -> require(WaterRules.problem(value.waterPlan().copy(sleep = null)) == null) }
             },
         )
     }

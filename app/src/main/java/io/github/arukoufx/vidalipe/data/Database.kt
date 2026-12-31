@@ -25,6 +25,7 @@ import io.github.arukoufx.vidalipe.core.Intensity
 import io.github.arukoufx.vidalipe.core.MealType
 import io.github.arukoufx.vidalipe.core.Restriction
 import io.github.arukoufx.vidalipe.core.Sex
+import io.github.arukoufx.vidalipe.core.SleepHours
 import io.github.arukoufx.vidalipe.core.WaterPlan
 import io.github.arukoufx.vidalipe.core.WorkoutType
 import kotlinx.coroutines.flow.Flow
@@ -104,8 +105,12 @@ data class ReminderEntity(
     val waterSound: String? = null,
     val waterVibrates: Boolean = true,
     val sleepReminderMinute: Int? = null,
+    /** Horas de sueño, en las que la alarma de agua no suena. */
+    @ColumnInfo(defaultValue = "1380") val asleepFrom: Int = 23 * 60,
+    @ColumnInfo(defaultValue = "420") val asleepUntil: Int = 7 * 60,
 ) {
-    fun waterPlan() = WaterPlan(waterStart, waterEnd, waterInterval, waterDailyMl)
+    fun sleepHours() = SleepHours(asleepFrom, asleepUntil)
+    fun waterPlan() = WaterPlan(waterStart, waterEnd, waterInterval, waterDailyMl, sleepHours())
 }
 
 /** Una noche por día. [wakeDay] es el día en que despertó. */
@@ -220,11 +225,13 @@ abstract class VidaDatabase : RoomDatabase() {
         fun open(context: Context): VidaDatabase =
             Room.databaseBuilder(context, VidaDatabase::class.java, "vidalipe.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
 
-        /** De la 0.3.0 a la 0.4.0: agrega el plan de ejercicio y otros datos del informe. */
+        /** De la 0.3.0 a la 0.4.0: agrega el plan de ejercicio, otros datos del informe y las horas de sueño. */
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `exercise_plan` (`id` INTEGER NOT NULL, `cleared` INTEGER NOT NULL, `seated` INTEGER NOT NULL, `startDay` INTEGER NOT NULL, PRIMARY KEY(`id`))")
                 db.execSQL("ALTER TABLE `measurement` ADD COLUMN `extras` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `reminder` ADD COLUMN `asleepFrom` INTEGER NOT NULL DEFAULT 1380")
+                db.execSQL("ALTER TABLE `reminder` ADD COLUMN `asleepUntil` INTEGER NOT NULL DEFAULT 420")
             }
         }
 

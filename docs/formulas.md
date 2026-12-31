@@ -51,6 +51,7 @@ Además:
 - **Piso de energía:** nunca menos de 1200 kcal en mujeres ni 1500 en hombres ([AHA/ACC/TOS, 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/table/T4)), ni menos que el gasto en reposo.
 - **Reducción máxima:** 500 kcal por día (misma fuente).
 - **Sin ayunos:** todos los días tienen cuatro comidas.
+- **Agua y sueño:** la alarma no suena en las horas de sueño elegidas (al inicio, de 23:00 a 7:00), tampoco si se pospone. La cantidad se reparte entre las alarmas que quedan.
 - **Agua:** hasta 500 ml por toma y 4 litros por día. El máximo de [NIOSH](https://stacks.cdc.gov/view/cdc/45851) es de 1,4 litros por hora.
 - **Aviso de baja de peso:** 5 % o más en un año ([AAFP](https://www.aafp.org/pubs/afp/issues/2021/0700/p34.html)).
 

@@ -51,6 +51,7 @@ Copia `app/build/outputs/apk/prueba/app-prueba.apk` al teléfono, ábrelo y acep
 
 **Alarma de agua**
 - [ ] Suena y vibra a la hora elegida con la pantalla bloqueada.
+- [ ] No suena en las horas de sueño elegidas, tampoco con «Avisar en 10 minutos».
 - [ ] Usa la música elegida.
 - [ ] «Detener» y «Avisar en 10 minutos» funcionan.
 - [ ] Sigue sonando a su hora después de reiniciar el teléfono y desbloquearlo.

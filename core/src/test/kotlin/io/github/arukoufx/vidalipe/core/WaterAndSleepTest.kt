@@ -51,6 +51,32 @@ class WaterAndSleepTest {
         assertNull(WaterRules.next(plan.copy(endMinute = 0), LocalDateTime.of(day, java.time.LocalTime.NOON)))
     }
 
+    @Test fun `la alarma de agua nunca suena en las horas de sueno`() {
+        val schedules = listOf(SleepHours(23 * 60, 7 * 60), SleepHours(30, 9 * 60 + 15), SleepHours(9 * 60, 16 * 60))
+        for (sleep in schedules) for (interval in WaterRules.INTERVALS) {
+            val p = WaterPlan(6 * 60, 23 * 60 + 30, interval, 1600, sleep)
+            var now = LocalDate.of(2026, 5, 4).atStartOfDay()
+            repeat(40) {
+                now = checkNotNull(WaterRules.next(p, now))
+                assertTrue("$now en $sleep", now.hour * 60 + now.minute !in sleep)
+            }
+        }
+        assertEquals(listOf(600, 720, 840, 960, 1080, 1200), WaterRules.times(plan.copy(sleep = SleepHours(30, 9 * 60))))
+        assertTrue("al despertar ya puede sonar", 7 * 60 !in SleepHours(23 * 60, 7 * 60))
+    }
+
+    @Test fun `avisa si todas las alarmas caen en el sueno`() {
+        assertEquals(WaterProblem.ALL_ASLEEP, WaterRules.problem(plan.copy(sleep = SleepHours(7 * 60, 21 * 60))))
+        assertNull(WaterRules.next(plan.copy(sleep = SleepHours(7 * 60, 21 * 60)), LocalDate.of(2026, 5, 4).atStartOfDay()))
+    }
+
+    @Test fun `horas habituales segun las noches anotadas`() {
+        val nights = listOf(SleepNight(100, 23 * 60 + 30, 7 * 60), SleepNight(99, 30, 8 * 60), SleepNight(98, 0, 7 * 60 + 30))
+        assertEquals(SleepHours(0, 7 * 60 + 30), SleepRules.usualHours(nights, today = 100))
+        assertNull("dos noches no alcanzan", SleepRules.usualHours(nights.take(2), 100))
+        assertNull("noches viejas", SleepRules.usualHours(nights, 130))
+    }
+
     @Test fun `duracion del sueno con y sin cruce de medianoche`() {
         assertEquals(8 * 60, SleepRules.duration(23 * 60, 7 * 60))
         assertEquals(6 * 60 + 30, SleepRules.duration(30, 7 * 60))
