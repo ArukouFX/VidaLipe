@@ -1,0 +1,41 @@
+# Compilación
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Configuración local
+local.properties
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
+*.hprof
+
+# Claves y secretos: nunca subir
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+google-services.json
+.env
+.env.*
+
+# Datos personales y de salud: nunca subir
+/datos-privados/
+*InBody*.jpg
+*InBody*.jpeg
+*InBody*.png
+*InBody*.pdf
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
