@@ -1,6 +1,10 @@
 package io.github.arukoufx.vidalipe
 
 import android.graphics.Bitmap
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.captureToImage
@@ -13,12 +17,24 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.ViewModelProvider
+import io.github.arukoufx.vidalipe.core.Exercise
+import io.github.arukoufx.vidalipe.core.Sex
+import io.github.arukoufx.vidalipe.data.ExercisePlanEntity
+import io.github.arukoufx.vidalipe.data.MeasurementEntity
+import io.github.arukoufx.vidalipe.data.ProfileEntity
+import io.github.arukoufx.vidalipe.ui.ExerciseFigure
+import io.github.arukoufx.vidalipe.ui.ExercisePlanScreen
+import io.github.arukoufx.vidalipe.ui.VidaTheme
+import io.github.arukoufx.vidalipe.ui.readableTexts
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
 
 /**
  * Recorre la app con un perfil inventado, en el tamaño del Galaxy A12 (720 x 1600).
@@ -90,6 +106,13 @@ class ScreensTest {
         tap("Comidas")
         wait("Desayuno")
         shot("06-menu")
+        rule.onAllNodesWithText("Cómo prepararla")[1].performScrollTo().performClick()
+        wait("1. ")
+        rule.onAllNodes(hasText("2. ", substring = true)).onFirst().performScrollTo()
+        shot("06b-preparacion")
+        rule.onAllNodesWithText("Cambiar esta comida")[1].performScrollTo().performClick()
+        wait("La comida cambió")
+        tap("Cerrar")
         tap("Volver")
         tap("Compras")
         wait("comprados")
@@ -100,6 +123,10 @@ class ScreensTest {
         type("Peso (kg)", "69,2")
         type("Cintura (cm)", "80")
         shot("08-medicion")
+        tap("Escribir los números")
+        tap("Más datos del informe")
+        rule.onAllNodes(hasText("Masa magra, tronco (kg)")).onFirst().performScrollTo()
+        shot("08b-medicion-datos")
         tap("Guardar")
         wait("Listo. Quedó guardado")
         tap("Cerrar")
@@ -112,6 +139,23 @@ class ScreensTest {
         tap("Volver")
         tap("Ejercicio")
         shot("11-ejercicio")
+        tap("Plan de ejercicio")
+        tap("Continuar")
+        wait("Marca al menos una opción.")
+        shot("17-plan-preguntas")
+        tap("Me mareo, pierdo el equilibrio o me desmayé en el último año")
+        tap("Continuar")
+        wait("Cuando te autorice")
+        tap("Responder de nuevo")
+        tap("Ninguna de estas")
+        tap("Continuar")
+        wait("Por qué este plan")
+        shot("17b-plan")
+        tap("Sentado")
+        wait("en silla")
+        shot("17c-plan-sentado")
+        tap("De pie")
+        tap("Volver")
         tap("Volver")
         tap("Fotos")
         wait("Son opcionales")
@@ -135,6 +179,10 @@ class ScreensTest {
         tap("Volver")
         tap("Perfil")
         shot("14-perfil")
+        tap("Resumen en PDF")
+        wait("Compartir PDF")
+        shot("18-resumen")
+        tap("Volver")
         tap("Colores")
         tap("Suaves")
         tap("Volver")
@@ -193,4 +241,62 @@ class ScreensTest {
         wait("Desayuno")
         shot("32-letra-grande-menu")
     }
+
+    @Test fun `lee la pagina sin los botones de navegacion`() {
+        enter()
+        tap("Ninguna de estas")
+        tap("Guardar")
+        wait("Agregar medición")
+        val root = rule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
+        val texts = readableTexts(root)
+        assertEquals("Hoy", texts.first())
+        assertTrue("$texts", "Agua" in texts && "Agregar medición" in texts)
+        assertTrue("$texts", texts.none { it == "Compras" || it == "Escuchar" })
+    }
+
+    /** Todos los dibujos y sus pasos en una sola imagen, para revisarlos a la vista. */
+    @Test
+    @Config(qualifiers = "es-w360dp-h2600dp-xhdpi")
+    fun `ejercicios dibujados`() {
+        rule.activity.setContent {
+            VidaTheme(softColors = false) {
+                Surface {
+                    Column {
+                        Exercise.entries.chunked(2).forEach { row -> Row { row.forEach { ExerciseFigure(it) } } }
+                    }
+                }
+            }
+        }
+        shot("50-ejercicios")
+    }
+
+    /** Un martes, con caminata y fuerza, para que la prueba no dependa del día en que se ejecuta. */
+    private fun planOnTuesday(name: String, seated: Boolean) {
+        val tuesday = 20_459L
+        val profile = ProfileEntity(
+            recordedAge = 40, recordedAgeDay = tuesday, sex = Sex.FEMALE, heightCm = 160.0, conditions = emptySet(),
+        )
+        val stored = Stored(
+            profile,
+            listOf(MeasurementEntity(epochDay = tuesday, weightKg = 70.0)),
+            exercise = ExercisePlanEntity(cleared = true, seated = seated, startDay = tuesday),
+        )
+        val viewModel = ViewModelProvider(rule.activity)[AppViewModel::class.java]
+        rule.activity.setContent {
+            VidaTheme(softColors = false) {
+                Surface { ExercisePlanScreen(AppState.from(stored, tuesday), viewModel) {} }
+            }
+        }
+        repeat(rule.onAllNodesWithText("Cómo se hace").fetchSemanticsNodes().size) { tap("Cómo se hace") }
+        wait("Fuerza")
+        shot(name)
+    }
+
+    @Test
+    @Config(qualifiers = "es-w360dp-h2400dp-xhdpi")
+    fun `plan del dia de pie`() = planOnTuesday("51-plan-de-pie", seated = false)
+
+    @Test
+    @Config(qualifiers = "es-w360dp-h2400dp-xhdpi")
+    fun `plan del dia sentado`() = planOnTuesday("52-plan-sentado", seated = true)
 }

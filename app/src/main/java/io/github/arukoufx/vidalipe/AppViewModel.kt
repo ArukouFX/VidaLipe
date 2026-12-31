@@ -3,12 +3,18 @@ package io.github.arukoufx.vidalipe
 import android.app.Application
 import android.net.Uri
 import androidx.annotation.StringRes
+import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.arukoufx.vidalipe.core.BackupRules
 import io.github.arukoufx.vidalipe.core.Candidate
 import io.github.arukoufx.vidalipe.core.Field
 import io.github.arukoufx.vidalipe.core.Food
+import io.github.arukoufx.vidalipe.core.Intensity
+import io.github.arukoufx.vidalipe.core.MealType
+import io.github.arukoufx.vidalipe.core.Session
+import io.github.arukoufx.vidalipe.core.SessionType
+import io.github.arukoufx.vidalipe.data.ExercisePlanEntity
 import io.github.arukoufx.vidalipe.data.InvalidBackupException
 import io.github.arukoufx.vidalipe.data.MeasurementEntity
 import io.github.arukoufx.vidalipe.data.PhotoEntity
@@ -18,7 +24,10 @@ import io.github.arukoufx.vidalipe.data.Repository
 import io.github.arukoufx.vidalipe.data.ShoppingCustomEntity
 import io.github.arukoufx.vidalipe.data.SleepEntity
 import io.github.arukoufx.vidalipe.data.WorkoutEntity
+import io.github.arukoufx.vidalipe.report.SummaryPdf
 import io.github.arukoufx.vidalipe.widget.TodayWidget
+import java.io.File
+import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +40,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface OcrState {
     data object Idle : OcrState
@@ -70,6 +80,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     init {
         // El widget cambia solo cuando cambia algún dato.
         viewModelScope.launch(Dispatchers.Default) {
+            // El resumen compartido queda un día, por si la otra app tarda en leerlo.
+            File(app.cacheDir, "shared").listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > DAY_MS }?.forEach { it.delete() }
             state.filterNotNull().collectLatest { TodayWidget.update(app, it) }
         }
     }
@@ -124,6 +136,43 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteWorkout(id: Long) = run { dao.deleteWorkout(id) }
     fun saveReminders(value: ReminderEntity, @StringRes notice: Int? = null) = run(notice) { repository.saveReminders(value) }
     fun addSleep(value: SleepEntity) = run(R.string.notice_saved) { dao.save(value) }
+    fun swapMeal(day: Int, meal: MealType) = run(R.string.notice_swapped) {
+        state.value?.let { repository.swapMeal(it.rotation, day, meal) }
+    }
+
+    fun saveExercisePlan(cleared: Boolean, seated: Boolean) = run {
+        val current = state.value?.stored?.exercise
+        dao.save(ExercisePlanEntity(cleared = cleared, seated = seated, startDay = current?.startDay ?: today.value))
+    }
+
+    fun forgetExercisePlan() = run { dao.clearExercisePlan() }
+
+    fun addSession(session: Session) = run {
+        val intensity = if (session.type == SessionType.WALK) Intensity.MODERATE else Intensity.GENTLE
+        dao.insert(WorkoutEntity(epochDay = today.value, type = session.type.record, minutes = session.minutes, intensity = intensity))
+    }
+
+    fun savePdf(uri: Uri) = run(R.string.notice_saved, R.string.error_export) {
+        val current = checkNotNull(state.value)
+        withContext(Dispatchers.IO) {
+            val output = app.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("No se pudo crear el archivo")
+            output.use { SummaryPdf.write(app, current, it) }
+        }
+    }
+
+    /** Crea el resumen en la carpeta temporal y entrega su dirección para compartirlo. */
+    fun sharePdf(onReady: (Uri) -> Unit) = run(failure = R.string.error_export) {
+        val current = checkNotNull(state.value)
+        onReady(
+            withContext(Dispatchers.IO) {
+                val folder = File(app.cacheDir, "shared").apply { deleteRecursively(); mkdirs() }
+                val file = File(folder, "VidaLipe-resumen.pdf")
+                file.outputStream().use { SummaryPdf.write(app, current, it) }
+                FileProvider.getUriForFile(app, "${app.packageName}.files", file)
+            },
+        )
+    }
+
     fun addWater(ml: Int) = run { repository.addWater(today.value, ml) }
     fun deleteSleep(wakeDay: Long) = run { dao.deleteSleep(wakeDay) }
     fun addPhoto(uri: Uri) = run(R.string.notice_saved, R.string.error_photo) { repository.addPhoto(uri, today.value) }
@@ -181,5 +230,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 failure
             }
         }
+    }
+
+    private companion object {
+        const val DAY_MS = 24 * 60 * 60 * 1000L
     }
 }

@@ -64,12 +64,51 @@ No tienen una fuente única. Son decisiones conservadoras del proyecto:
 - Derivación con IMC menor a 18,5, IMC de 35 o más, o cintura del 60 % de la altura.
 - Un registro de sueño de más de 16 horas se rechaza como error de carga.
 
+## Plan de ejercicio
+
+Sigue los bloqueos anteriores. Antes de mostrarlo pregunta por seis situaciones, basadas en el [PAR-Q+](https://vancouver.ca/files/cov/parq-plus.pdf): corazón o presión, dolor en el pecho, mareos o desmayos, enfermedad crónica o medicación, lesiones y ejercicio solo con supervisión. Con una sola respuesta afirmativa no hay plan y deriva a un profesional. No reemplaza al cuestionario original.
+
+| Opción | Semana |
+|---|---|
+| De pie | Caminar 5 días y fuerza 2 días. Equilibrio 1 día, o 3 desde los 65 años |
+| Sentado | Movilidad en silla 5 días y fuerza en silla 2 días. No reemplaza las caminatas |
+
+- Los totales siguen a la [OMS](https://www.who.int/europe/news-room/fact-sheets/item/physical-activity). Empezar con poco es una recomendación del [CDC](https://www.cdc.gov/physical-activity-basics/adding-older-adults).
+- Los movimientos y repeticiones son del NHS: [sentado](https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/sitting-exercises/), [fuerza](https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/strength-exercises/) y [equilibrio](https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/balance-exercises/).
+- Reglas propias: las caminatas empiezan en 10, 20 o 30 minutos según la actividad. Suben 5 minutos cada dos semanas con al menos tres días anotados, hasta 30. Después de más de 14 días sin registros vuelven al comienzo.
+
 ## Menús
 
 1. Cada día reparte grupos fijos entre desayuno, almuerzo, merienda y cena.
 2. Lo rechazado y lo restringido nunca se usa. Lo aceptado tiene prioridad.
 3. Cada semana usa hasta 26 alimentos distintos, para que la lista de compras sea manejable. El menú cambia cada lunes.
 4. Las porciones se ajustan a la energía orientativa, sin bajar del piso.
-5. Si los alimentos permitidos no alcanzan, la app lo dice y no arma un menú pobre.
+5. «Cambiar esta comida» reemplaza solo esa comida, con las mismas restricciones. La lista de compras se ajusta y conserva lo marcado.
+6. Si los alimentos permitidos no alcanzan, la app lo dice y no arma un menú pobre.
 
 `tools/generate_food_catalog.py` genera la tabla de alimentos a partir de los archivos oficiales de USDA SR28.
+
+## Preparación
+
+Cada alimento tiene un paso fijo. Solo se nombran los alimentos de esa comida.
+
+| Alimento | Regla | Fuente |
+|---|---|---|
+| Pollo | Centro a 74 °C | [FoodSafety.gov](https://www.foodsafety.gov/print/pdf/node/10) |
+| Carne de vaca y cerdo, en piezas | Centro a 63 °C y 3 minutos de reposo | La misma |
+| Pescado | Opaco y se separa con un tenedor | La misma |
+| Huevo | Clara y yema firmes | La misma |
+| Porotos y garbanzos secos | Remojo de 5 horas, agua nueva y hervor fuerte de 10 minutos | [Health Canada](https://www.canada.ca/en/health-canada/services/food-nutrition/food-safety/chemical-contaminants/natural-toxins/lectins-legumes.html) |
+| Yuca dulce | Nunca cruda. Pelar, trozar, remojar y hervir | [CFS Hong Kong](https://www.cfs.gov.hk/english/multimedia/multimedia_pub/multimedia_pub_fsf_19_01.html) |
+
+Los demás tiempos son orientativos y propios del proyecto.
+
+## Lectura de informes
+
+La app busca cada número por su lugar en la hoja: a la derecha de su nombre, al final de su barra, debajo de su título o en la figura del cuerpo. Hace dos lecturas con distinto contraste.
+
+- Lee peso, grasa, músculo, agua (litros o porcentaje), grasa visceral, metabolismo basal, proteínas, minerales, masa grasa, masa libre de grasa, índice muscular, relación cintura y cadera, y masa magra y grasa de brazos, tronco y piernas.
+- Marca un número como dudoso si las dos lecturas no coinciden, si falta la coma o si las partes no suman el peso.
+- No lee las metas del equipo: peso ideal, control de peso, puntuación ni calorías recomendadas.
+- Los datos adicionales solo se guardan y se muestran. Ninguna fórmula los usa.
+- Puede confundir un número parecido, como 3 y 9. Por eso no se guarda nada sin confirmar la comparación.

@@ -33,6 +33,7 @@ data class Snapshot(
     val sleep: List<SleepEntity> = emptyList(),
     val reminders: ReminderEntity? = null,
     val water: List<WaterEntity> = emptyList(),
+    val exercise: ExercisePlanEntity? = null,
 )
 
 class InvalidBackupException(cause: Throwable? = null) : IOException("Copia no válida", cause)
@@ -129,6 +130,9 @@ object Backup {
             putOpt("aguaPorcentaje", m.waterPercent)
             putOpt("grasaVisceral", m.visceralFatLevel)
             putOpt("reposoKcal", m.restingKcal)
+            if (m.extras.isNotEmpty()) {
+                put("otros", JSONObject().apply { m.extras.forEach { (field, value) -> put(field.name, value) } })
+            }
         })
         put("alimentos", s.preferences.toArray { put("alimento", it.food.name); put("aceptado", it.accepted) })
         put("entrenamientos", s.workouts.toArray {
@@ -137,6 +141,9 @@ object Backup {
         put("fotos", s.photos.toArray { put("dia", it.epochDay); put("archivo", it.fileName) })
         put("comprasPropias", s.custom.toArray { put("nombre", it.name); put("comprado", it.checked) })
         put("sueno", s.sleep.toArray { put("dia", it.wakeDay); put("durmio", it.asleep); put("desperto", it.awake) })
+        s.exercise?.let { e ->
+            put("plan", JSONObject().apply { put("puede", e.cleared); put("sentado", e.seated); put("inicio", e.startDay) })
+        }
         put("agua", s.water.toArray { put("dia", it.epochDay); put("ml", it.ml) })
         s.reminders?.let { r ->
             // La música elegida no se copia: es un permiso de este teléfono.
@@ -178,6 +185,9 @@ object Backup {
                     waterPercent = it.number("aguaPorcentaje", Field.WATER_PERCENT),
                     visceralFatLevel = it.number("grasaVisceral", Field.VISCERAL_FAT_LEVEL),
                     restingKcal = it.number("reposoKcal", Field.RESTING_KCAL),
+                    extras = it.optJSONObject("otros")?.let { extras ->
+                        Field.reportExtras.mapNotNull { field -> extras.number(field.name, field)?.let { value -> field to value } }.toMap()
+                    }.orEmpty(),
                 )
             },
             preferences = json.getJSONArray("alimentos").objects().map {
@@ -200,6 +210,9 @@ object Backup {
             sleep = json.getJSONArray("sueno").objects().map {
                 SleepEntity(it.day("dia"), it.minute("durmio"), it.minute("desperto"))
                     .also { night -> requireNotNull(SleepRules.duration(night.asleep, night.awake)) }
+            },
+            exercise = json.optJSONObject("plan")?.let {
+                ExercisePlanEntity(cleared = it.getBoolean("puede"), seated = it.getBoolean("sentado"), startDay = it.day("inicio"))
             },
             // Las copias de la 0.2.0 o anteriores no tienen agua.
             water = json.optJSONArray("agua")?.objects().orEmpty().map {

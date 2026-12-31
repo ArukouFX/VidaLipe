@@ -86,12 +86,12 @@ fun Page(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .readAloud(true)
             .padding(horizontal = sidePadding)
             .padding(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (brand) Brand()
-        PageHeader(title, onBack, icon)
+        PageHeader(title, onBack, icon, brand)
         content()
     }
 }
@@ -100,7 +100,7 @@ fun Page(
 @Composable
 fun ListPage(title: String, onBack: () -> Unit, @DrawableRes icon: Int, content: LazyListScope.() -> Unit) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().readAloud(true),
         contentPadding = PaddingValues(start = sidePadding, end = sidePadding, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -110,17 +110,20 @@ fun ListPage(title: String, onBack: () -> Unit, @DrawableRes icon: Int, content:
 }
 
 @Composable
-private fun PageHeader(title: String, onBack: (() -> Unit)?, @DrawableRes icon: Int?) {
+private fun PageHeader(title: String, onBack: (() -> Unit)?, @DrawableRes icon: Int?, brand: Boolean = false) {
     Column(Modifier.padding(top = 8.dp)) {
-        if (onBack != null) {
-            TextButton(
-                onClick = onBack,
-                modifier = Modifier.heightIn(min = 56.dp),
-                contentPadding = PaddingValues(end = 16.dp),
-            ) {
-                Icon(painterResource(R.drawable.ic_back), contentDescription = null, Modifier.size(24.dp))
-                Text(stringResource(R.string.back), Modifier.padding(start = 4.dp))
-            }
+        Row(Modifier.fillMaxWidth().readAloud(false), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            if (onBack != null) {
+                TextButton(
+                    onClick = onBack,
+                    modifier = Modifier.heightIn(min = 56.dp),
+                    contentPadding = PaddingValues(end = 16.dp),
+                ) {
+                    Icon(painterResource(R.drawable.ic_back), contentDescription = null, Modifier.size(24.dp))
+                    Text(stringResource(R.string.back), Modifier.padding(start = 4.dp))
+                }
+            } else if (brand) Brand() else Box(Modifier)
+            ListenButton()
         }
         Row(
             Modifier.padding(top = if (onBack == null) 12.dp else 0.dp),

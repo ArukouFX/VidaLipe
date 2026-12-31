@@ -1,6 +1,7 @@
 package io.github.arukoufx.vidalipe.ui
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,8 +33,11 @@ import io.github.arukoufx.vidalipe.R
 import io.github.arukoufx.vidalipe.core.DayMenu
 import io.github.arukoufx.vidalipe.core.Food
 import io.github.arukoufx.vidalipe.core.FoodRole
+import io.github.arukoufx.vidalipe.core.Meal
 import io.github.arukoufx.vidalipe.core.MenuResult
 import io.github.arukoufx.vidalipe.core.Origin
+import io.github.arukoufx.vidalipe.core.RecipeStep
+import io.github.arukoufx.vidalipe.core.Recipes
 import io.github.arukoufx.vidalipe.core.Results
 import io.github.arukoufx.vidalipe.core.ShoppingItem
 import io.github.arukoufx.vidalipe.core.Source
@@ -57,7 +61,7 @@ fun MenuScreen(state: AppState, viewModel: AppViewModel, open: (Screen) -> Unit,
                 MainButton(stringResource(R.string.menu_foods), icon = R.drawable.ic_like) { open(Screen.FOODS) }
             }
             is MenuResult.Ready -> {
-                DayPager(state, menu.days)
+                DayPager(state, viewModel, menu.days)
                 MainButton(stringResource(R.string.menu_foods), icon = R.drawable.ic_like) { open(Screen.FOODS) }
                 OtherButton(stringResource(R.string.menu_change), icon = R.drawable.ic_change) {
                     viewModel.updateProfile { copy(menuOffset = menuOffset + 1) }
@@ -68,7 +72,7 @@ fun MenuScreen(state: AppState, viewModel: AppViewModel, open: (Screen) -> Unit,
     }
 
 @Composable
-private fun DayPager(state: AppState, days: List<DayMenu>) {
+private fun DayPager(state: AppState, viewModel: AppViewModel, days: List<DayMenu>) {
     val monday = WorkoutTracking.weekStart(state.today)
     val todayIndex = (state.today - monday).toInt()
     var index by rememberSaveable { mutableIntStateOf(todayIndex) }
@@ -101,6 +105,8 @@ private fun DayPager(state: AppState, days: List<DayMenu>) {
                     FoodLine(stringResource(portion.food.label()), amountText(portion.food, portion.grams, portion.units))
                 }
             }
+            Details(stringResource(R.string.recipe_how)) { Recipe(meal) }
+            OtherButton(stringResource(R.string.menu_swap), icon = R.drawable.ic_change) { viewModel.swapMeal(index, meal.type) }
         }
     }
     Panel {
@@ -109,6 +115,44 @@ private fun DayPager(state: AppState, days: List<DayMenu>) {
         Note(stringResource(R.string.menu_raw))
         Details { Note(stringResource(R.string.source, Source.USDA_SR28.citation)) }
     }
+}
+
+@StringRes
+private fun RecipeStep.text() = when (this) {
+    RecipeStep.DRY_BEANS -> R.string.recipe_dry_beans
+    RecipeStep.LENTILS -> R.string.recipe_lentils
+    RecipeStep.CASSAVA -> R.string.recipe_cassava
+    RecipeStep.BOIL_GRAIN -> R.string.recipe_boil_grain
+    RecipeStep.POLENTA -> R.string.recipe_polenta
+    RecipeStep.BOIL_ROOTS -> R.string.recipe_boil_roots
+    RecipeStep.OATS -> R.string.recipe_oats
+    RecipeStep.CORN_DOUGH -> R.string.recipe_corn_dough
+    RecipeStep.WARM_BREAD -> R.string.recipe_warm_bread
+    RecipeStep.POULTRY -> R.string.recipe_poultry
+    RecipeStep.RED_MEAT -> R.string.recipe_red_meat
+    RecipeStep.FISH -> R.string.recipe_fish
+    RecipeStep.EGGS -> R.string.recipe_eggs
+    RecipeStep.CANNED_FISH -> R.string.recipe_canned_fish
+    RecipeStep.TOFU -> R.string.recipe_tofu
+    RecipeStep.RAW_VEGETABLES -> R.string.recipe_raw_vegetables
+    RecipeStep.COOKED_VEGETABLES -> R.string.recipe_cooked_vegetables
+    RecipeStep.FRUIT -> R.string.recipe_fruit
+    RecipeStep.SERVE -> R.string.recipe_serve
+    RecipeStep.OIL -> R.string.recipe_oil
+}
+
+@Composable
+private fun Recipe(meal: Meal) {
+    val steps = Recipes.steps(meal)
+    steps.forEachIndexed { index, step ->
+        Text(
+            stringResource(R.string.recipe_step, index + 1, step.foods.map { stringResource(it.label()) }.joinToString(", ")),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Body(stringResource(step.step.text()))
+    }
+    if (Recipes.needsHygieneNotice(steps)) Body(stringResource(R.string.recipe_hygiene))
+    Recipes.sources(steps).forEach { Note(stringResource(R.string.source, it.citation)) }
 }
 
 /** Nombre y cantidad en dos renglones: no se cortan con letra grande. */

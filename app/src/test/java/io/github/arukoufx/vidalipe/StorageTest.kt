@@ -8,14 +8,17 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.arukoufx.vidalipe.core.ActivityLevel
 import io.github.arukoufx.vidalipe.core.BlockReason
 import io.github.arukoufx.vidalipe.core.Condition
+import io.github.arukoufx.vidalipe.core.Field
 import io.github.arukoufx.vidalipe.core.Food
 import io.github.arukoufx.vidalipe.core.Intensity
+import io.github.arukoufx.vidalipe.core.MealType
 import io.github.arukoufx.vidalipe.core.MenuResult
 import io.github.arukoufx.vidalipe.core.Restriction
 import io.github.arukoufx.vidalipe.core.Results
 import io.github.arukoufx.vidalipe.core.Sex
 import io.github.arukoufx.vidalipe.core.WaterRules
 import io.github.arukoufx.vidalipe.core.WorkoutType
+import io.github.arukoufx.vidalipe.data.ExercisePlanEntity
 import io.github.arukoufx.vidalipe.data.InvalidBackupException
 import io.github.arukoufx.vidalipe.data.MeasurementEntity
 import io.github.arukoufx.vidalipe.data.ProfileEntity
@@ -61,13 +64,15 @@ class StorageTest {
 
     private fun fill() = runBlocking {
         dao.save(profile)
-        dao.insert(MeasurementEntity(epochDay = 20_000, weightKg = 70.5, waistCm = 80.0, bodyFatPercent = 30.0))
+        dao.insert(MeasurementEntity(epochDay = 20_000, weightKg = 70.5, waistCm = 80.0, bodyFatPercent = 30.0,
+            extras = mapOf(Field.PROTEIN_KG to 9.6, Field.LEAN_TRUNK_KG to 21.3)))
         repository.setPreference(Food.LENTILS, true)
         repository.setPreference(Food.PORK, false)
         dao.insert(WorkoutEntity(epochDay = 20_001, type = WorkoutType.WALK, minutes = 30, intensity = Intensity.MODERATE))
         dao.save(ShoppingCustomEntity(name = "Jabón"))
         dao.save(SleepEntity(20_001, 23 * 60, 7 * 60))
         repository.saveReminders(ReminderEntity(waterEnabled = true, waterDailyMl = 1600, sleepReminderMinute = 540))
+        dao.save(ExercisePlanEntity(cleared = true, seated = true, startDay = 20_000))
         repository.addWater(20_001, 250)
         repository.addWater(20_001, 250)
         val image = File(app.cacheDir, "prueba.jpg")
@@ -83,6 +88,7 @@ class StorageTest {
         dao.shoppingCustom().first().map { it.copy(id = 0) },
         dao.sleep().first(),
         dao.water().first(),
+        dao.exercisePlan().first(),
         dao.reminders().first(),
         dao.photos().first().map { it.epochDay },
     )
@@ -151,6 +157,21 @@ class StorageTest {
         assertEquals(0, dao.waterOn(1))
         repository.addWater(1, 99_999)
         assertEquals(WaterRules.MAX_NOTED_ML, dao.waterOn(1))
+    }
+
+    @Test fun `cambiar una comida conserva las compras ya marcadas`() = runBlocking {
+        dao.save(profile)
+        dao.insert(MeasurementEntity(epochDay = 20_000, weightKg = 70.0))
+        val before = AppState.from(repository.stored().first(), 20_001)
+        val food = before.shopping.first().food
+        repository.setChecked(before.rotation, food, true)
+        repository.swapMeal(before.rotation, 2, MealType.LUNCH)
+        val after = AppState.from(repository.stored().first(), 20_001)
+        assertEquals(setOf(food), after.checked)
+        val lunch = { s: AppState -> (s.menu as MenuResult.Ready).days[2].meals.first { it.type == MealType.LUNCH } }
+        assertTrue(lunch(before).portions.map { it.food } != lunch(after).portions.map { it.food })
+        repository.swapMeal(before.rotation + 1, 0, MealType.LUNCH)
+        assertEquals("un menú nuevo olvida los cambios anteriores", 1, dao.swaps().first().size)
     }
 
     @Test fun `una condicion de seguridad deja sin menu ni compras`() {

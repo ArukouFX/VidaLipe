@@ -24,7 +24,7 @@ import io.github.arukoufx.vidalipe.data.MeasurementEntity
 private val reportFields = listOf(
     Field.BODY_FAT_PERCENT, Field.MUSCLE_MASS_KG, Field.WATER_PERCENT, Field.VISCERAL_FAT_LEVEL, Field.RESTING_KCAL,
 )
-private val allFields = listOf(Field.WEIGHT_KG, Field.WAIST_CM) + reportFields
+private val allFields = listOf(Field.WEIGHT_KG, Field.WAIST_CM) + reportFields + Field.reportExtras
 
 /** Botones para tomar o elegir una imagen. La cámara es la app de cámara del teléfono. */
 @Composable
@@ -51,6 +51,7 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
     val ocr by viewModel.ocr.collectAsStateWithLifecycle()
     var texts by rememberSaveable { mutableStateOf(mapOf<String, String>()) }
     var fromPhoto by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var showExtras by rememberSaveable { mutableStateOf(false) }
     var showReport by rememberSaveable { mutableStateOf(false) }
     var compared by rememberSaveable { mutableStateOf(false) }
     var tried by rememberSaveable { mutableStateOf(false) }
@@ -61,7 +62,7 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
         val found = done?.found.orEmpty().filterKeys { it in allFields }
         // Solo se cargan una vez: al volver a esta pantalla no se pisan las correcciones.
         if (found.isNotEmpty() && fromPhoto.isEmpty()) {
-            texts = texts + found.map { (field, candidate) -> field.name to candidate.value.text() }
+            texts = texts + found.map { (field, candidate) -> field.name to candidate.value.text(2) }
             fromPhoto = found.keys.map { it.name }
             compared = false
         }
@@ -82,6 +83,7 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
                 waterPercent = value(Field.WATER_PERCENT),
                 visceralFatLevel = value(Field.VISCERAL_FAT_LEVEL),
                 restingKcal = value(Field.RESTING_KCAL),
+                extras = Field.reportExtras.mapNotNull { field -> value(field)?.let { field to it } }.toMap(),
             ),
         )
         onBack()
@@ -92,8 +94,9 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
         val candidate = done?.found?.get(field)
         val ocrHelp = when {
             field.name !in fromPhoto -> null
+            candidate?.doubtful == true -> stringResource(R.string.ocr_doubtful)
             candidate?.isUncertain == true ->
-                stringResource(R.string.ocr_uncertain, candidate.alternatives.joinToString("; ") { it.text() })
+                stringResource(R.string.ocr_uncertain, candidate.alternatives.joinToString("; ") { it.text(2) })
             else -> stringResource(R.string.ocr_check)
         }
         val text = texts[field.name].orEmpty()
@@ -106,7 +109,7 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
 
     Page(stringResource(R.string.measure_title), onBack, R.drawable.ic_measure) {
         Body(stringResource(R.string.measure_intro))
-                Input(Field.WEIGHT_KG)
+        Input(Field.WEIGHT_KG)
         Input(Field.WAIST_CM, stringResource(R.string.measure_waist_help))
 
         SectionTitle(stringResource(R.string.measure_report), R.drawable.ic_report)
@@ -127,8 +130,14 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
                 else Callout(stringResource(R.string.ocr_done_title)) { Body(stringResource(R.string.ocr_done)) }
         }
         // Los campos del informe aparecen al pedirlos o cuando la foto encontró números.
-        if (showReport || fromPhoto.isNotEmpty()) reportFields.forEach { Input(it) }
-        else OtherButton(stringResource(R.string.measure_type), icon = R.drawable.ic_report) { showReport = true }
+        if (showReport || fromPhoto.isNotEmpty()) {
+            reportFields.forEach { Input(it) }
+            // Lo leído de la foto siempre se ve, para poder compararlo antes de guardar.
+            Field.reportExtras.filter { showExtras || it.name in fromPhoto || texts[it.name].orEmpty().isNotBlank() }.forEach { Input(it) }
+            if (!showExtras) OtherButton(stringResource(R.string.measure_extras), icon = R.drawable.ic_add) { showExtras = true }
+        } else {
+            OtherButton(stringResource(R.string.measure_type), icon = R.drawable.ic_report) { showReport = true }
+        }
 
         if (fromPhoto.isNotEmpty()) {
             CheckRow(stringResource(R.string.ocr_confirm), checked = compared) { compared = it }

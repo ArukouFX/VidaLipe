@@ -236,6 +236,23 @@ fun Field.label() = when (this) {
     Field.RESTING_KCAL -> R.string.field_resting
     Field.WATER_LITERS -> R.string.field_water_liters
     Field.WORKOUT_MINUTES -> R.string.field_minutes
+    Field.BODY_WATER_L -> R.string.field_body_water_l
+    Field.PROTEIN_KG -> R.string.field_protein
+    Field.MINERALS_KG -> R.string.field_minerals
+    Field.FAT_MASS_KG -> R.string.field_fat_mass
+    Field.FAT_FREE_MASS_KG -> R.string.field_fat_free
+    Field.MUSCLE_INDEX -> R.string.field_muscle_index
+    Field.WAIST_HIP_RATIO -> R.string.field_waist_hip
+    Field.LEAN_LEFT_ARM_KG -> R.string.field_lean_left_arm
+    Field.LEAN_RIGHT_ARM_KG -> R.string.field_lean_right_arm
+    Field.LEAN_TRUNK_KG -> R.string.field_lean_trunk
+    Field.LEAN_LEFT_LEG_KG -> R.string.field_lean_left_leg
+    Field.LEAN_RIGHT_LEG_KG -> R.string.field_lean_right_leg
+    Field.FAT_LEFT_ARM_KG -> R.string.field_fat_left_arm
+    Field.FAT_RIGHT_ARM_KG -> R.string.field_fat_right_arm
+    Field.FAT_TRUNK_KG -> R.string.field_fat_trunk
+    Field.FAT_LEFT_LEG_KG -> R.string.field_fat_left_leg
+    Field.FAT_RIGHT_LEG_KG -> R.string.field_fat_right_leg
 }
 
 @StringRes
@@ -318,8 +335,12 @@ fun Int.roundedKcal(): Int = (this + 5) / 10 * 10
 private fun appLocale() = Locale.forLanguageTag(stringResource(R.string.language_tag))
 
 @Composable
-fun dateText(epochDay: Long): String =
-    LocalDate.ofEpochDay(epochDay).format(DateTimeFormatter.ofPattern(stringResource(R.string.date_pattern), appLocale()))
+fun dateText(epochDay: Long): String = dateText(LocalContext.current, epochDay)
+
+fun dateText(context: Context, epochDay: Long): String {
+    val locale = Locale.forLanguageTag(context.getString(R.string.language_tag))
+    return LocalDate.ofEpochDay(epochDay).format(DateTimeFormatter.ofPattern(context.getString(R.string.date_pattern), locale))
+}
 
 @Composable
 fun weekdayText(epochDay: Long): String {

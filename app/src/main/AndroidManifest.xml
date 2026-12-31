@@ -19,6 +19,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
+    <!-- Permite encontrar el lector de voz instalado en el teléfono. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".VidaApp"
         android:allowBackup="false"
@@ -77,7 +84,7 @@
                 android:resource="@xml/widget_today" />
         </receiver>
 
-        <!-- Solo comparte con la cámara el archivo temporal de cada captura. -->
+        <!-- Solo comparte el archivo temporal de cada captura y el resumen que la persona decide enviar. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

@@ -2,7 +2,7 @@
 
 Aplicación Android gratuita que funciona como asistente para mejorar la calidad de vida. A partir del peso, la altura, la edad y el sexo de la persona y, si existe, un informe de composición corporal, explica los resultados en lenguaje simple y ayuda a organizar la alimentación, las compras y el ejercicio.
 
-**Estado:** versión 0.3.0 en prueba. Todavía no hay una versión publicada para instalar.
+**Estado:** versión 0.4.0 en prueba. Todavía no hay una versión publicada para instalar.
 
 ## Principios
 
@@ -18,9 +18,13 @@ Aplicación Android gratuita que funciona como asistente para mejorar la calidad
 - Resultados explicados en lenguaje simple
 - Menús rotativos según alimentos aceptados y rechazados
 - Lista de compras con el motivo de cada producto
+- Cambio de una sola comida y pasos para prepararla
+- Plan de ejercicio semanal, de pie o sentado, con dibujos
 - Seguimiento de peso, cintura, fotos y entrenamiento
 - Recordatorio de agua con alarma, frecuencia, cantidad y música a elección
 - Registro de sueño con promedio y recordatorio diario
+- Widget con lo más importante del día
+- Resumen en PDF, lectura en voz alta y bloqueo con la huella o el PIN del teléfono
 
 La foto de cuerpo completo solo sirve para comparar el progreso. No se estima la grasa corporal con ella.
 
@@ -40,7 +44,7 @@ Kotlin, Jetpack Compose y Room, para Android 8 o posterior. El equipo de referen
 |---|---|
 | `core` | Fórmulas, reglas de seguridad, menús y lector de números. Kotlin puro, sin Android |
 | `app` | Pantallas, base de datos local, lectura de fotos y alarmas |
-| `tools` | Generador de la tabla de alimentos |
+| `tools` | Generadores de la tabla de alimentos y del informe ficticio de prueba |
 
 Los textos están en `app/src/main/res/values/strings.xml`. Para agregar portugués, copia ese archivo a `values-pt` y tradúcelo.
 

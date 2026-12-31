@@ -15,6 +15,30 @@ enum class Field(val min: Double, val max: Double, val allowsDecimals: Boolean =
     RESTING_KCAL(500.0, 4000.0, allowsDecimals = false),
     WATER_LITERS(0.5, 4.0),
     WORKOUT_MINUTES(1.0, 600.0, allowsDecimals = false),
+
+    // Otros datos de un informe de composición corporal.
+    BODY_WATER_L(10.0, 100.0),
+    PROTEIN_KG(3.0, 30.0),
+    MINERALS_KG(1.0, 10.0),
+    FAT_MASS_KG(1.0, 200.0),
+    FAT_FREE_MASS_KG(15.0, 150.0),
+    MUSCLE_INDEX(3.0, 20.0),
+    WAIST_HIP_RATIO(0.5, 1.6),
+    LEAN_LEFT_ARM_KG(0.3, 15.0),
+    LEAN_RIGHT_ARM_KG(0.3, 15.0),
+    LEAN_TRUNK_KG(5.0, 80.0),
+    LEAN_LEFT_LEG_KG(1.0, 30.0),
+    LEAN_RIGHT_LEG_KG(1.0, 30.0),
+    FAT_LEFT_ARM_KG(0.1, 30.0),
+    FAT_RIGHT_ARM_KG(0.1, 30.0),
+    FAT_TRUNK_KG(0.2, 100.0),
+    FAT_LEFT_LEG_KG(0.2, 40.0),
+    FAT_RIGHT_LEG_KG(0.2, 40.0);
+
+    companion object {
+        /** Datos del informe que no usan las fórmulas de la app: solo se guardan y se muestran. */
+        val reportExtras: List<Field> = entries.subList(BODY_WATER_L.ordinal, entries.size)
+    }
 }
 
 sealed interface ParsedNumber {

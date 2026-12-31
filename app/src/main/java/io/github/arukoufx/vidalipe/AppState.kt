@@ -2,18 +2,24 @@ package io.github.arukoufx.vidalipe
 
 import io.github.arukoufx.vidalipe.core.AgeRules
 import io.github.arukoufx.vidalipe.core.BodyReport
+import io.github.arukoufx.vidalipe.core.ExercisePlan
+import io.github.arukoufx.vidalipe.core.ExercisePlanner
 import io.github.arukoufx.vidalipe.core.Food
 import io.github.arukoufx.vidalipe.core.FoodPreferences
+import io.github.arukoufx.vidalipe.core.MealSlot
 import io.github.arukoufx.vidalipe.core.MenuPlanner
 import io.github.arukoufx.vidalipe.core.MenuResult
 import io.github.arukoufx.vidalipe.core.Person
 import io.github.arukoufx.vidalipe.core.Results
 import io.github.arukoufx.vidalipe.core.ResultsEngine
 import io.github.arukoufx.vidalipe.core.Safety
+import io.github.arukoufx.vidalipe.core.Session
 import io.github.arukoufx.vidalipe.core.ShoppingItem
 import io.github.arukoufx.vidalipe.core.ShoppingList
 import io.github.arukoufx.vidalipe.core.WaterRules
+import io.github.arukoufx.vidalipe.core.Workout
 import io.github.arukoufx.vidalipe.core.WorkoutTracking
+import io.github.arukoufx.vidalipe.data.ExercisePlanEntity
 import io.github.arukoufx.vidalipe.data.FoodPreferenceEntity
 import io.github.arukoufx.vidalipe.data.MealSwapEntity
 import io.github.arukoufx.vidalipe.data.MeasurementEntity
@@ -38,6 +44,7 @@ data class Stored(
     val reminders: ReminderEntity? = null,
     val water: List<WaterEntity> = emptyList(),
     val swaps: List<MealSwapEntity> = emptyList(),
+    val exercise: ExercisePlanEntity? = null,
 )
 
 /** Todo lo que muestran las pantallas. Se calcula fuera del hilo principal. */
@@ -60,7 +67,7 @@ data class AppState(
             val profile = stored.profile
             val latestWeight = stored.measurements.lastOrNull { it.weightKg != null }
             val latestWaist = stored.measurements.lastOrNull { it.waistCm != null }
-            val latestReport = stored.measurements.lastOrNull { !it.report().isEmpty }
+            val latestReport = stored.measurements.lastOrNull { !it.report().isEmpty || it.extras.isNotEmpty() }
             val weight = latestWeight?.weightKg
             val person = if (profile == null || weight == null) null else Person(
                 ageYears = AgeRules.currentAge(profile.recordedAge, profile.recordedAgeDay, today),
@@ -80,7 +87,8 @@ data class AppState(
             )
             // El menú cambia solo cada lunes. El botón "Cambiar menú" suma al desplazamiento.
             val rotation = (WorkoutTracking.weekStart(today) / 7).toInt() + (profile?.menuOffset ?: 0)
-            val menu = (results as? Results.Ready)?.let { MenuPlanner.plan(it.target, preferences, rotation) }
+            val swaps = stored.swaps.filter { it.rotation == rotation }.associate { MealSlot(it.day, it.meal) to it.times }
+            val menu = (results as? Results.Ready)?.let { MenuPlanner.plan(it.target, preferences, rotation, swaps) }
             return AppState(
                 stored = stored,
                 today = today,
@@ -103,6 +111,25 @@ data class AppState(
 
     /** Cantidad elegida por la persona o, si no eligió, la de referencia. `null` si la app no debe sugerir una. */
     val waterGoal: Int? get() = stored.reminders?.waterDailyMl ?: person?.let(WaterRules::referenceMl)
+
+    /** Semana de ejercicio sugerida. `null` si falta responder, o si conviene consultar antes. */
+    val exercisePlan: ExercisePlan? by lazy {
+        val options = stored.exercise ?: return@lazy null
+        val workouts = stored.workouts.map { Workout(it.epochDay, it.type, it.minutes, it.intensity) }
+        person?.let {
+            ExercisePlanner.plan(
+                it, options.cleared, options.seated,
+                ExercisePlanner.walkMinutes(it.activity, workouts, options.startDay, today),
+            )
+        }
+    }
+
+    /** Sesiones sugeridas para hoy. */
+    val todaySessions: List<Session>
+        get() = exercisePlan?.days?.get((today - WorkoutTracking.weekStart(today)).toInt()).orEmpty()
+
+    fun isDone(session: Session): Boolean =
+        stored.workouts.any { it.epochDay == today && it.type == session.type.record }
 
     val mayShowBodyTrend: Boolean get() = person?.let(Safety::mayShowBodyTrend) ?: false
     val mayUseBodyPhotos: Boolean get() = person?.let(Safety::mayUseBodyPhotos) ?: false

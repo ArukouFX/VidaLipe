@@ -115,6 +115,38 @@ enum class Source(val citation: String, val url: String) {
         "NIOSH/CDC. Heat Stress: Hydration, 2017",
         "https://stacks.cdc.gov/view/cdc/45851",
     ),
+    NHS_SITTING(
+        "NHS. Sitting exercises",
+        "https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/sitting-exercises/",
+    ),
+    NHS_STRENGTH(
+        "NHS. Strength exercises",
+        "https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/strength-exercises/",
+    ),
+    NHS_BALANCE(
+        "NHS. Balance exercises",
+        "https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/balance-exercises/",
+    ),
+    CDC_ACTIVITY(
+        "CDC. Older Adults: Adding Activity Recommendations",
+        "https://www.cdc.gov/physical-activity-basics/adding-older-adults",
+    ),
+    PAR_Q(
+        "PAR-Q+. Preguntas de salud antes de hacer ejercicio",
+        "https://vancouver.ca/files/cov/parq-plus.pdf",
+    ),
+    FOOD_SAFETY(
+        "FoodSafety.gov. Temperaturas mínimas de cocción",
+        "https://www.foodsafety.gov/print/pdf/node/10",
+    ),
+    HEALTH_CANADA_LEGUMES(
+        "Health Canada. Lectins in Dry Legumes",
+        "https://www.canada.ca/en/health-canada/services/food-nutrition/food-safety/chemical-contaminants/natural-toxins/lectins-legumes.html",
+    ),
+    CFS_CASSAVA(
+        "Centre for Food Safety, Hong Kong. Yuca y cianuro",
+        "https://www.cfs.gov.hk/english/multimedia/multimedia_pub/multimedia_pub_fsf_19_01.html",
+    ),
     CDC_SLEEP(
         "CDC. About Sleep",
         "https://www.cdc.gov/sleep/about/",

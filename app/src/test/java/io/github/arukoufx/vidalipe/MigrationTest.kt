@@ -20,8 +20,12 @@ import java.io.File
 class MigrationTest {
     private val app = ApplicationProvider.getApplicationContext<VidaApp>()
 
-    @Test fun `la version 1 pasa a la actual con sus datos`() = runBlocking {
-        val schema = JSONObject(File("schemas/${VidaDatabase::class.java.name}/1.json").readText()).getJSONObject("database")
+    @Test fun `la version 1 pasa a la actual con sus datos`() = migrate(1)
+
+    @Test fun `la version 2 pasa a la actual con sus datos`() = migrate(2)
+
+    private fun migrate(version: Int) = runBlocking {
+        val schema = JSONObject(File("schemas/${VidaDatabase::class.java.name}/$version.json").readText()).getJSONObject("database")
         val file = app.getDatabasePath("vidalipe.db").apply { parentFile?.mkdirs() }
         SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
             val entities = schema.getJSONArray("entities")
@@ -33,7 +37,7 @@ class MigrationTest {
             for (i in 0 until setup.length()) db.execSQL(setup.getString(i))
             db.execSQL("INSERT INTO measurement (epochDay, weightKg) VALUES (20000, 70.5)")
             db.execSQL("INSERT INTO sleep (wakeDay, asleep, awake) VALUES (20000, 1380, 420)")
-            db.version = 1
+            db.version = version
         }
         val database = VidaDatabase.open(app)
         val dao = database.dao()

@@ -29,6 +29,7 @@ import io.github.arukoufx.vidalipe.AppState
 import io.github.arukoufx.vidalipe.AppViewModel
 import io.github.arukoufx.vidalipe.R
 import io.github.arukoufx.vidalipe.core.BlockReason
+import io.github.arukoufx.vidalipe.core.Field
 import io.github.arukoufx.vidalipe.core.Goal
 import io.github.arukoufx.vidalipe.core.MealClock
 import io.github.arukoufx.vidalipe.core.MenuResult
@@ -75,9 +76,14 @@ fun HomeScreen(
     }
 
     val minutes = state.stored.workouts.filter { it.epochDay == state.today }.sumOf { it.minutes }
-    Panel({ open(Screen.WORKOUT) }) {
+    val next = state.todaySessions.firstOrNull { !state.isDone(it) }
+    Panel({ open(if (state.exercisePlan == null) Screen.WORKOUT else Screen.PLAN) }) {
         CardTitle(R.drawable.ic_walk, stringResource(R.string.workout_title), if (minutes == 0) null else Origin.NOTED, true)
-        if (minutes == 0) Body(stringResource(R.string.today_workout_empty))
+        if (next != null) {
+            Text(stringResource(next.type.label()), style = MaterialTheme.typography.displaySmall)
+            Body(stringResource(R.string.today_workout_next, next.minutes))
+            if (minutes > 0) Note(stringResource(R.string.today_workout_noted, minutes))
+        } else if (minutes == 0) Body(stringResource(R.string.today_workout_empty))
         else Text(stringResource(R.string.duration_minutes, minutes), style = MaterialTheme.typography.displaySmall)
     }
     MainButton(stringResource(R.string.measure_title), icon = R.drawable.ic_add) { open(Screen.MEASURE) }
@@ -267,6 +273,14 @@ private fun ReportResults(state: AppState, results: Results.Ready) {
         }
         report.restingKcal?.let {
             ReportLine(R.string.report_name_resting, stringResource(R.string.kcal_value, it.roundToInt()), stringResource(R.string.report_resting))
+        }
+        if (report.extras.isNotEmpty()) {
+            Details(stringResource(R.string.report_extras)) {
+                Field.reportExtras.forEach { field ->
+                    report.extras[field]?.let { Body(stringResource(field.label()) + ": " + it.text(2)) }
+                }
+                Note(stringResource(R.string.report_extras_help))
+            }
         }
         Details { Body(stringResource(R.string.report_intro)) }
     }

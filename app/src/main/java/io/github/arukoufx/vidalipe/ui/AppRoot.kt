@@ -59,8 +59,8 @@ private enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val i
 private val forms = setOf(Screen.MEASURE, Screen.BASICS, Screen.HEALTH, Screen.WATER)
 
 enum class Screen {
-    HOME, MEASURE, RESULTS, MENU, FOODS, SHOPPING, TRACKING, WEIGHT, WAIST, PHOTOS, WORKOUT, WATER, SLEEP,
-    PROFILE, BASICS, HEALTH, ACTIVITY, RESTRICTIONS, COLORS, DATA, LOCK, SOURCES,
+    HOME, MEASURE, RESULTS, MENU, FOODS, SHOPPING, TRACKING, WEIGHT, WAIST, PHOTOS, WORKOUT, PLAN, WATER, SLEEP,
+    PROFILE, BASICS, HEALTH, ACTIVITY, RESTRICTIONS, COLORS, DATA, LOCK, SUMMARY, SOURCES,
 }
 
 /** Navegación simple: una pila de pantallas, sin animaciones. */
@@ -70,7 +70,9 @@ fun AppRoot(viewModel: AppViewModel) {
     val notice by viewModel.notice.collectAsStateWithLifecycle()
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box(Modifier.safeDrawingPadding().imePadding()) { state?.let { AppContent(it, viewModel) } }
+        CompositionLocalProvider(LocalSpeaker provides rememberSpeaker()) {
+            Box(Modifier.safeDrawingPadding().imePadding()) { state?.let { AppContent(it, viewModel) } }
+        }
         notice?.let { message ->
             AlertDialog(
                 onDismissRequest = { viewModel.notice.value = null },
@@ -134,7 +136,8 @@ private fun AppContent(state: AppState, viewModel: AppViewModel) {
                     Screen.WEIGHT -> MetricScreen(Metric.WEIGHT, state, viewModel, open, back)
                     Screen.WAIST -> MetricScreen(Metric.WAIST, state, viewModel, open, back)
                     Screen.PHOTOS -> PhotosScreen(state, viewModel, back)
-                    Screen.WORKOUT -> WorkoutScreen(state, viewModel, back)
+                    Screen.WORKOUT -> WorkoutScreen(state, viewModel, open, back)
+                    Screen.PLAN -> ExercisePlanScreen(state, viewModel, back)
                     Screen.WATER -> WaterScreen(state, viewModel, back)
                     Screen.SLEEP -> SleepScreen(state, viewModel, back)
                     Screen.PROFILE -> ProfileScreen(state, viewModel, open, back)
@@ -151,6 +154,7 @@ private fun AppContent(state: AppState, viewModel: AppViewModel) {
                     Screen.COLORS -> ColorsScreen(viewModel, back)
                     Screen.DATA -> DataScreen(viewModel, back)
                     Screen.LOCK -> LockSettingsScreen(viewModel, back)
+                    Screen.SUMMARY -> SummaryScreen(viewModel, back)
                     Screen.SOURCES -> SourcesScreen(back)
                 }
             }

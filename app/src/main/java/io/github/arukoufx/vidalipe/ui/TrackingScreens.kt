@@ -339,7 +339,7 @@ private fun StoredPhoto(photo: PhotoEntity, viewModel: AppViewModel, modifier: M
 }
 
 @Composable
-fun WorkoutScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
+fun WorkoutScreen(state: AppState, viewModel: AppViewModel, open: (Screen) -> Unit, onBack: () -> Unit) {
     var type by rememberSaveable { mutableStateOf(WorkoutType.WALK) }
     var intensity by rememberSaveable { mutableStateOf(Intensity.MODERATE) }
     var minutes by rememberSaveable { mutableStateOf("") }
@@ -347,6 +347,9 @@ fun WorkoutScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
     var toDelete by rememberSaveable { mutableLongStateOf(0L) }
     val workouts = state.stored.workouts
     ListPage(stringResource(R.string.workout_title), onBack, R.drawable.ic_walk) {
+        item {
+            NavRow(stringResource(R.string.plan_title), stringResource(R.string.plan_detail), R.drawable.ic_calendar) { open(Screen.PLAN) }
+        }
         item { WeekPanel(state) }
         item {
             Column(Modifier.selectableGroup()) {

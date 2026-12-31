@@ -1,6 +1,7 @@
 package io.github.arukoufx.vidalipe.data
 
 import android.content.Context
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -17,6 +18,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import io.github.arukoufx.vidalipe.core.ActivityLevel
 import io.github.arukoufx.vidalipe.core.Condition
+import io.github.arukoufx.vidalipe.core.Field
 import io.github.arukoufx.vidalipe.core.Food
 import io.github.arukoufx.vidalipe.core.Goal
 import io.github.arukoufx.vidalipe.core.Intensity
@@ -54,6 +56,8 @@ data class MeasurementEntity(
     val waterPercent: Double? = null,
     val visceralFatLevel: Double? = null,
     val restingKcal: Double? = null,
+    /** Otros datos del informe: solo campos de [Field.reportExtras]. */
+    @ColumnInfo(defaultValue = "") val extras: Map<Field, Double> = emptyMap(),
 )
 
 @Entity(tableName = "food_preference")
@@ -116,11 +120,24 @@ data class WaterEntity(@PrimaryKey val epochDay: Long, val ml: Int)
 @Entity(tableName = "meal_swap", primaryKeys = ["rotation", "day", "meal"])
 data class MealSwapEntity(val rotation: Int, val day: Int, val meal: MealType, val times: Int)
 
+/** Opciones del plan de ejercicio. Guarda si puede haber plan, no qué respuesta de salud lo impidió. */
+@Entity(tableName = "exercise_plan")
+data class ExercisePlanEntity(
+    @PrimaryKey val id: Int = 1,
+    val cleared: Boolean,
+    val seated: Boolean = false,
+    val startDay: Long,
+)
+
 class Converters {
     @TypeConverter fun conditionsToText(value: Set<Condition>?): String? = value?.toText()
     @TypeConverter fun textToConditions(value: String?): Set<Condition>? = value?.toSet(Condition::valueOf)
     @TypeConverter fun restrictionsToText(value: Set<Restriction>): String = value.toText()
     @TypeConverter fun textToRestrictions(value: String): Set<Restriction> = value.toSet(Restriction::valueOf)
+
+    @TypeConverter fun extrasToText(value: Map<Field, Double>): String = value.entries.joinToString(",") { "${it.key.name}=${it.value}" }
+    @TypeConverter fun textToExtras(value: String): Map<Field, Double> =
+        value.split(',').filter { it.isNotEmpty() }.associate { Field.valueOf(it.substringBefore('=')) to it.substringAfter('=').toDouble() }
 
     private fun Set<Enum<*>>.toText() = sortedBy { it.ordinal }.joinToString(",") { it.name }
     private fun <T> String.toSet(parse: (String) -> T): Set<T> =
@@ -144,6 +161,12 @@ interface VidaDao {
     @Query("SELECT * FROM meal_swap") fun swaps(): Flow<List<MealSwapEntity>>
     @Query("SELECT ml FROM water WHERE epochDay = :day") suspend fun waterOn(day: Long): Int?
 
+    @Query("SELECT * FROM exercise_plan WHERE id = 1") fun exercisePlan(): Flow<ExercisePlanEntity?>
+    @Query("SELECT times FROM meal_swap WHERE rotation = :rotation AND day = :day AND meal = :meal")
+    suspend fun swapTimes(rotation: Int, day: Int, meal: MealType): Int?
+    @Query("DELETE FROM exercise_plan") suspend fun clearExercisePlan()
+
+    @Upsert suspend fun save(plan: ExercisePlanEntity)
     @Upsert suspend fun save(water: WaterEntity)
     @Upsert suspend fun save(swap: MealSwapEntity)
     @Query("DELETE FROM water") suspend fun clearWater()
@@ -185,8 +208,9 @@ interface VidaDao {
         ProfileEntity::class, MeasurementEntity::class, FoodPreferenceEntity::class, WorkoutEntity::class,
         PhotoEntity::class, ShoppingCheckEntity::class, ShoppingCustomEntity::class,
         ReminderEntity::class, SleepEntity::class, WaterEntity::class, MealSwapEntity::class,
+        ExercisePlanEntity::class,
     ],
-    version = 2,
+    version = 3,
 )
 @TypeConverters(Converters::class)
 abstract class VidaDatabase : RoomDatabase() {
@@ -194,7 +218,15 @@ abstract class VidaDatabase : RoomDatabase() {
 
     companion object {
         fun open(context: Context): VidaDatabase =
-            Room.databaseBuilder(context, VidaDatabase::class.java, "vidalipe.db").addMigrations(MIGRATION_1_2).build()
+            Room.databaseBuilder(context, VidaDatabase::class.java, "vidalipe.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+
+        /** De la 0.3.0 a la 0.4.0: agrega el plan de ejercicio y otros datos del informe. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `exercise_plan` (`id` INTEGER NOT NULL, `cleared` INTEGER NOT NULL, `seated` INTEGER NOT NULL, `startDay` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+                db.execSQL("ALTER TABLE `measurement` ADD COLUMN `extras` TEXT NOT NULL DEFAULT ''")
+            }
+        }
 
         /** De la 0.2.0 a la 0.3.0: agrega dos tablas y no toca las anteriores. */
         val MIGRATION_1_2 = object : Migration(1, 2) {

@@ -198,6 +198,7 @@ fun ProfileScreen(state: AppState, viewModel: AppViewModel, open: (Screen) -> Un
             stringResource(if (soft) R.string.colors_soft else R.string.colors_neon),
             R.drawable.ic_palette,
         ) { open(Screen.COLORS) }
+        NavRow(stringResource(R.string.pdf_menu), stringResource(R.string.pdf_detail), R.drawable.ic_pdf) { open(Screen.SUMMARY) }
         val lock by viewModel.lockEnabled.collectAsStateWithLifecycle()
         NavRow(
             stringResource(R.string.lock_title), stringResource(if (lock) R.string.lock_on else R.string.lock_off),

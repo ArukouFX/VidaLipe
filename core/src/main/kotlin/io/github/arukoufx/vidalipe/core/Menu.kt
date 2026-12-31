@@ -13,6 +13,9 @@ data class Portion(val food: Food, val grams: Int) {
     val units: Int? get() = food.unitGrams?.let { (grams.toDouble() / it).roundToInt() }
 }
 
+/** Una comida de un día de la semana: 0 es lunes. */
+data class MealSlot(val day: Int, val meal: MealType)
+
 data class Meal(val type: MealType, val portions: List<Portion>)
 
 data class DayMenu(
@@ -80,16 +83,29 @@ object MenuPlanner {
         FoodRole.SNACK to 1,
     )
 
-    /** [rotation] cambia el menú: el mismo número da siempre el mismo resultado. */
-    fun plan(target: EnergyTarget, preferences: FoodPreferences, rotation: Int): MenuResult {
+    /**
+     * [rotation] cambia el menú: el mismo número da siempre el mismo resultado.
+     * [swaps] indica cuántas veces se pidió otra opción para una comida.
+     */
+    fun plan(target: EnergyTarget, preferences: FoodPreferences, rotation: Int, swaps: Map<MealSlot, Int> = emptyMap()): MenuResult {
         val missing = pattern.values.flatten().toSet().filter { role -> resolve(role, preferences) == null }.toSet()
         if (missing.isNotEmpty()) return MenuResult.NotEnoughFoods(missing)
 
         val picker = Picker(preferences, rotation)
-        val days = (0 until DAYS).map { day ->
+        // Primero se arma la semana completa: cambiar una comida no mueve las de otros días.
+        val week = (0 until DAYS).map {
             picker.startDay()
-            val chosen = pattern.map { (type, roles) ->
+            pattern.map { (type, roles) ->
                 type to roles.map { role -> picker.pick(checkNotNull(resolve(role, preferences))) }.distinct()
+            }
+        }
+        val days = week.mapIndexed { day, base ->
+            val chosen = base.toMutableList()
+            chosen.indices.forEach { index ->
+                val (type, foods) = chosen[index]
+                val times = swaps[MealSlot(day, type)] ?: 0
+                val others = chosen.filterIndexed { i, _ -> i != index }.flatMap { it.second }.toSet()
+                if (times > 0) chosen[index] = type to foods.swapped(times, others, picker, preferences)
             }
             scale(day, chosen, target)
         }
@@ -98,6 +114,31 @@ object MenuPlanner {
             return MenuResult.NotEnoughFoods(setOf(FoodRole.STARCH, FoodRole.PROTEIN))
         }
         return MenuResult.Ready(days)
+    }
+
+    /**
+     * Otra opción para la misma comida, dentro de los mismos grupos. Prefiere lo que ya está en la lista
+     * de compras de la semana; si no alcanza, usa otro alimento permitido.
+     */
+    private fun List<Food>.swapped(
+        times: Int, others: Set<Food>, picker: Picker, preferences: FoodPreferences,
+    ): List<Food> {
+        val used = toMutableSet()
+        var changed = false
+        val result = map { food ->
+            fun options(from: List<Food>) = from.filter { it != food && it !in used && it !in others }
+            val options = options(picker.pool(food.role)).ifEmpty {
+                // Aceite y semillas pueden quedar igual: cambian el plato menos que lo demás.
+                if (food.role == FoodRole.FAT || food.role == FoodRole.SNACK) emptyList()
+                else options(Food.entries.filter { it.role == food.role && preferences.allows(it) })
+            }
+            // Cada pedido avanza una opción y, al terminar, vuelve a la original.
+            val next = (listOf(food) + options)[times % (options.size + 1)]
+            changed = changed || next != food
+            used += next
+            next
+        }
+        return if (changed) result else this
     }
 
     private fun resolve(role: FoodRole, preferences: FoodPreferences): FoodRole? =
@@ -135,8 +176,10 @@ object MenuPlanner {
             today = mutableSetOf()
         }
 
+        fun pool(role: FoodRole): List<Food> = pools.getOrPut(role) { weeklyPool(role) }
+
         fun pick(role: FoodRole): Food {
-            val options = pools.getOrPut(role) { weeklyPool(role) }
+            val options = pool(role)
             val food = options.minWith(
                 compareBy<Food> { it in today }
                     // Un alimento aceptado puede aparecer el triple que uno sin marcar.
