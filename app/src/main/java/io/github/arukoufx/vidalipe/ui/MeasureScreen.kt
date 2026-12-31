@@ -22,9 +22,14 @@ import io.github.arukoufx.vidalipe.core.InputRules
 import io.github.arukoufx.vidalipe.data.MeasurementEntity
 
 private val reportFields = listOf(
-    Field.BODY_FAT_PERCENT, Field.MUSCLE_MASS_KG, Field.WATER_PERCENT, Field.VISCERAL_FAT_LEVEL, Field.RESTING_KCAL,
+    Field.BODY_FAT_PERCENT, Field.MUSCLE_MASS_KG, Field.WATER_PERCENT, Field.BODY_WATER_L, Field.VISCERAL_FAT_LEVEL, Field.RESTING_KCAL,
 )
-private val allFields = listOf(Field.WEIGHT_KG, Field.WAIST_CM) + reportFields + Field.reportExtras
+private val allFields = listOf(Field.WEIGHT_KG, Field.WAIST_CM) + (reportFields + Field.reportExtras).distinct()
+
+private val reportOnly = allFields - Field.WEIGHT_KG - Field.WAIST_CM
+
+/** Cada informe da el agua en una sola unidad. */
+private val waterFields = listOf(Field.WATER_PERCENT, Field.BODY_WATER_L)
 
 /** Botones para tomar o elegir una imagen. La cámara es la app de cámara del teléfono. */
 @Composable
@@ -93,7 +98,8 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
     fun Input(field: Field, help: String? = null) {
         val candidate = done?.found?.get(field)
         val ocrHelp = when {
-            field.name !in fromPhoto -> null
+            field.name !in fromPhoto ->
+                if (field in reportOnly && fromPhoto.isNotEmpty() && texts[field.name].isNullOrBlank()) stringResource(R.string.ocr_missing) else null
             candidate?.doubtful == true -> stringResource(R.string.ocr_doubtful)
             candidate?.isUncertain == true ->
                 stringResource(R.string.ocr_uncertain, candidate.alternatives.joinToString("; ") { it.text(2) })
@@ -111,6 +117,9 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
         Body(stringResource(R.string.measure_intro))
         Input(Field.WEIGHT_KG)
         Input(Field.WAIST_CM, stringResource(R.string.measure_waist_help))
+        if (Field.WAIST_HIP_RATIO.name in fromPhoto && texts[Field.WAIST_CM.name].isNullOrBlank()) {
+            Callout(stringResource(R.string.waist_missing_title)) { Body(stringResource(R.string.waist_missing)) }
+        }
 
         SectionTitle(stringResource(R.string.measure_report), R.drawable.ic_report)
         Body(stringResource(R.string.measure_report_help))
@@ -118,6 +127,8 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
             stringResource(R.string.measure_camera), stringResource(R.string.measure_gallery),
             viewModel.photos::newCaptureUri, enabled = ocr != OcrState.Reading,
         ) {
+            // Una foto nueva reemplaza lo leído de la anterior.
+            texts = texts - fromPhoto.toSet()
             fromPhoto = emptyList()
             viewModel.readReport(it)
         }
@@ -131,10 +142,15 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
         }
         // Los campos del informe aparecen al pedirlos o cuando la foto encontró números.
         if (showReport || fromPhoto.isNotEmpty()) {
-            reportFields.forEach { Input(it) }
+            // Si la hoja trae datos por partes, se muestran todos: lo que no se pudo leer no queda oculto.
+            val detailed = fromPhoto.count { name -> Field.reportExtras.any { it.name == name } } >= 2
+            val water = waterFields.filter { texts[it.name].orEmpty().isNotBlank() }.ifEmpty { waterFields }
+            reportFields.filter { it !in waterFields || it in water }.forEach {
+                Input(it, if (it in water && water.size == 2) stringResource(R.string.measure_water_help) else null)
+            }
             // Lo leído de la foto siempre se ve, para poder compararlo antes de guardar.
-            Field.reportExtras.filter { showExtras || it.name in fromPhoto || texts[it.name].orEmpty().isNotBlank() }.forEach { Input(it) }
-            if (!showExtras) OtherButton(stringResource(R.string.measure_extras), icon = R.drawable.ic_add) { showExtras = true }
+            (Field.reportExtras - Field.BODY_WATER_L).filter { showExtras || detailed || it.name in fromPhoto || texts[it.name].orEmpty().isNotBlank() }.forEach { Input(it) }
+            if (!showExtras && !detailed) OtherButton(stringResource(R.string.measure_extras), icon = R.drawable.ic_add) { showExtras = true }
         } else {
             OtherButton(stringResource(R.string.measure_type), icon = R.drawable.ic_report) { showReport = true }
         }

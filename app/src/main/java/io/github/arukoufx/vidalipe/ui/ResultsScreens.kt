@@ -268,17 +268,23 @@ private fun ReportResults(state: AppState, results: Results.Ready) {
         report.waterPercent?.let {
             ReportLine(R.string.report_name_water, percent.format(it.text()), stringResource(R.string.report_water))
         }
+        report.extras[Field.BODY_WATER_L]?.let { liters ->
+            // Un litro de agua pesa casi un kilo: el porcentaje sale del peso de la misma medición.
+            val share = report.weightKg?.let { " " + stringResource(R.string.report_water_share, (liters / it * 100).roundToInt()) }.orEmpty()
+            ReportLine(R.string.report_name_water, stringResource(R.string.liters, liters.text()), stringResource(R.string.report_water_liters) + share)
+        }
         report.visceralFatLevel?.let {
             ReportLine(R.string.report_name_visceral, it.text(), stringResource(R.string.report_visceral))
         }
         report.restingKcal?.let {
             ReportLine(R.string.report_name_resting, stringResource(R.string.kcal_value, it.roundToInt()), stringResource(R.string.report_resting))
         }
-        if (report.extras.isNotEmpty()) {
+        if ((report.extras - Field.BODY_WATER_L).isNotEmpty()) {
             Details(stringResource(R.string.report_extras)) {
-                Field.reportExtras.forEach { field ->
+                (Field.reportExtras - Field.BODY_WATER_L).forEach { field ->
                     report.extras[field]?.let { Body(stringResource(field.label()) + ": " + it.text(2)) }
                 }
+                if (Field.WAIST_HIP_RATIO in report.extras) Body(stringResource(R.string.report_waist_hip))
                 Note(stringResource(R.string.report_extras_help))
             }
         }

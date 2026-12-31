@@ -109,6 +109,9 @@ Los demás tiempos son orientativos y propios del proyecto.
 La app busca cada número por su lugar en la hoja: a la derecha de su nombre, al final de su barra, debajo de su título o en la figura del cuerpo. Hace dos lecturas con distinto contraste.
 
 - Lee peso, grasa, músculo, agua (litros o porcentaje), grasa visceral, metabolismo basal, proteínas, minerales, masa grasa, masa libre de grasa, índice muscular, relación cintura y cadera, y masa magra y grasa de brazos, tronco y piernas.
+- Endereza una hoja fotografiada con hasta unos 5 grados de giro.
+- Si un dato no se pudo leer, su campo queda visible y vacío, con un aviso.
+- La relación cintura y cadera no es la cintura en centímetros: la app pide medirla con una cinta.
 - Marca un número como dudoso si las dos lecturas no coinciden, si falta la coma o si las partes no suman el peso.
 - No lee las metas del equipo: peso ideal, control de peso, puntuación ni calorías recomendadas.
 - Los datos adicionales solo se guardan y se muestran. Ninguna fórmula los usa.

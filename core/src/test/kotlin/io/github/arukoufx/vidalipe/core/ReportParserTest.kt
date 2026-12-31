@@ -52,14 +52,15 @@ class ReportParserTest {
     }
 
     /** Palabras que devolvió Tesseract con tools/generate_test_report.py: columnas, barras, figuras, sombra y ruido. */
-    @Test fun `lee la foto de una hoja con columnas, barras y figuras`() {
-        val readings = listOf("0", "2").map { name ->
-            checkNotNull(javaClass.getResource("/informe-columnas-$name.tsv")).readText().lines().filter { it.isNotEmpty() }.map {
-                val (text, left, top, right, bottom) = it.split('\t')
-                OcrWord(text, left.toInt(), top.toInt(), right.toInt(), bottom.toInt())
-            }
+    private fun sheet() = listOf("0", "2").map { name ->
+        checkNotNull(javaClass.getResource("/informe-columnas-$name.tsv")).readText().lines().filter { it.isNotEmpty() }.map {
+            val (text, left, top, right, bottom) = it.split('\t')
+            OcrWord(text, left.toInt(), top.toInt(), right.toInt(), bottom.toInt())
         }
-        val found = ReportParser.parse(readings)
+    }
+
+    @Test fun `lee la foto de una hoja con columnas, barras y figuras`() {
+        val found = ReportParser.parse(sheet())
         val expected = mapOf(
             Field.WEIGHT_KG to 70.4, Field.BODY_FAT_PERCENT to 31.0, Field.MUSCLE_MASS_KG to 26.3, Field.RESTING_KCAL to 1420.0,
             Field.BODY_WATER_L to 35.6, Field.PROTEIN_KG to 9.6, Field.MINERALS_KG to 3.41, Field.FAT_MASS_KG to 21.8,
@@ -99,6 +100,32 @@ class ReportParserTest {
         val parts = parse("Peso 70,4 kg\nMasa grasa 27,8 kg\nPGC 31,0 %")
         assertTrue("27,8 kg no es el 31 % de 70,4 kg", parts.values.all { it.doubtful })
         assertFalse(parse("Peso 70,4 kg\nMasa grasa 21,8 kg\nPGC 31,0 %").values.any { it.doubtful })
+    }
+
+    @Test fun `agua, proteinas, minerales y grasa deben sumar el peso`() {
+        fun breakdown(water: String) = "Agua Corporal Total (?) $water\nProteína (kg) 9,6\nMinerais (kg) 3,41\nMassa de Gordura (kg) 21,8\nPeso (kg) 70,4"
+        val right = parse(breakdown("35,6"))
+        assertEquals("con la unidad ilegible, junto a proteínas y minerales son litros", 35.6, right.getValue(Field.BODY_WATER_L).value, 1e-9)
+        assertFalse(right.values.any { it.doubtful })
+        assertTrue(parse(breakdown("55,6")).getValue(Field.BODY_WATER_L).doubtful)
+    }
+
+    @Test fun `lee una hoja girada tres grados`() {
+        val angle = Math.toRadians(3.0)
+        fun rotate(word: OcrWord): OcrWord {
+            val dx = (word.centerX * Math.cos(angle) - word.centerY * Math.sin(angle) - word.centerX).toInt()
+            val dy = (word.centerX * Math.sin(angle) + word.centerY * Math.cos(angle) - word.centerY).toInt()
+            return OcrWord(word.text, word.left + dx, word.top + dy, word.right + dx, word.bottom + dy)
+        }
+        val straight = ReportParser.parse(sheet())
+        val rotated = ReportParser.parse(sheet().map { it.map(::rotate) })
+        assertEquals(straight.mapValues { it.value.value }, rotated.mapValues { it.value.value })
+    }
+
+    @Test fun `marca las zonas que no suman el total`() {
+        val wrong = ReportParser.parse(sheet().map { words -> words.map { if (it.text == "11,2kg") it.copy(text = "1,2kg") else it } })
+        assertTrue(wrong.getValue(Field.FAT_TRUNK_KG).doubtful)
+        assertFalse(wrong.getValue(Field.LEAN_TRUNK_KG).doubtful)
     }
 
     @Test fun `no lee metas del equipo ni confunde unidades`() {

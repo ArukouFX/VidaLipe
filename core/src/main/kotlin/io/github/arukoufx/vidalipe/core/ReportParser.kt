@@ -2,6 +2,7 @@ package io.github.arukoufx.vidalipe.core
 
 import java.text.Normalizer
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Palabra que devolvió el OCR y su lugar en la imagen, en píxeles. */
 data class OcrWord(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int) {
@@ -40,7 +41,7 @@ object ReportParser {
             "porcentagem de gordura|porcentual de gordura|percent body fat|body fat",
         Field.MUSCLE_MASS_KG to "masa muscular|massa muscular|masa muscular esqueletica|massa muscular esqueletica|" +
             "masa de musculo esqueletico|musculo esqueletico|skeletal muscle mass|muscle mass|mme|smm",
-        Field.WATER_PERCENT to "agua corporal|agua corporal total|agua total|total body water|body water",
+        Field.WATER_PERCENT to "agua corporal|agua corporal total|agua total|corporal total|total body water|body water",
         Field.VISCERAL_FAT_LEVEL to "grasa visceral|gordura visceral|visceral fat|visceral fat level",
         Field.RESTING_KCAL to "metabolismo basal|tasa metabolica basal|taxa metabolica basal|taxa metabolica|" +
             "metabolismo en reposo|basal metabolic rate|tmb|bmr",
@@ -107,11 +108,19 @@ object ReportParser {
         value(Field.FAT_FREE_MASS_KG)?.let {
             if (abs(it + fat - weight) > 0.3) result += listOf(Field.WEIGHT_KG, Field.FAT_MASS_KG, Field.FAT_FREE_MASS_KG)
         }
+        val parts = listOf(Field.BODY_WATER_L, Field.PROTEIN_KG, Field.MINERALS_KG, Field.FAT_MASS_KG)
+        val values = parts.mapNotNull(::value)
+        if (values.size == parts.size && abs(values.sum() - weight) > 0.3) result += parts + Field.WEIGHT_KG
+        // Brazos, tronco y piernas son casi todo el total: falta sobre todo la cabeza.
+        for ((zones, total) in listOf(fatFields to fat, leanFields to value(Field.FAT_FREE_MASS_KG))) {
+            val sum = zones.mapNotNull(::value).takeIf { it.size == zones.size }?.sum() ?: continue
+            if (total != null && sum / total !in 0.75..1.03) result += zones
+        }
         return result
     }
 
     private fun read(words: List<OcrWord>, add: (Field, Found) -> kotlin.Unit) {
-        val tokens = tokenize(words)
+        val tokens = tokenize(straighten(words))
         markIgnored(tokens)
         val used = mutableSetOf<Token>()
         val matches = labels.flatMap { label ->
@@ -119,7 +128,7 @@ object ReportParser {
                 match(tokens, start, label.words, used)?.also { used += it }?.let { label to it }
             }
         }
-        val isBreakdown = matches.any { (label, _) -> label.field == Field.PROTEIN_KG }
+        val isBreakdown = matches.any { (label, _) -> label.field == Field.PROTEIN_KG || label.field == Field.MINERALS_KG }
         for ((label, match) in matches) {
             val field = label.field ?: continue
             if (field == Field.WEIGHT_KG && hasNeighborWord(tokens, match)) continue
@@ -138,6 +147,29 @@ object ReportParser {
         }
         segments(tokens, leanTitles, leanFields, add)
         segments(tokens, fatTitles, fatFields, add)
+    }
+
+    // --- Inclinación ---
+
+    /** Endereza las posiciones de una hoja fotografiada con hasta unos 5 grados de giro. */
+    private fun straighten(words: List<OcrWord>): List<OcrWord> {
+        val slope = slope(words)
+        return words.map { word ->
+            val dy = (word.centerX * slope).roundToInt()
+            val dx = (word.centerY * slope).roundToInt()
+            word.copy(left = word.left + dx, right = word.right + dx, top = word.top - dy, bottom = word.bottom - dy)
+        }
+    }
+
+    /** Prueba varias inclinaciones y elige la que junta más palabras en los mismos renglones. */
+    private fun slope(words: List<OcrWord>): Double {
+        val readable = words.filter { word -> word.text.count(Char::isLetterOrDigit) >= 2 }
+        if (readable.size < 20) return 0.0
+        val step = (readable.map { it.height }.sorted()[readable.size / 2] / 3.0).coerceAtLeast(1.0)
+        fun score(slope: Double) = readable.groupingBy { ((it.centerY - it.centerX * slope) / step).roundToInt() }
+            .eachCount().values.sumOf { it * it }
+        // Ante un empate gana la menos inclinada.
+        return (0..45).flatMap { listOf(it * 0.002, -it * 0.002) }.maxBy(::score)
     }
 
     // --- Palabras y números ---

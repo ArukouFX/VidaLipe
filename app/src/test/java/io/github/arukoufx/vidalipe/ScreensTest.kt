@@ -18,7 +18,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelProvider
+import io.github.arukoufx.vidalipe.core.Candidate
 import io.github.arukoufx.vidalipe.core.Exercise
+import io.github.arukoufx.vidalipe.core.Field
 import io.github.arukoufx.vidalipe.core.Sex
 import io.github.arukoufx.vidalipe.data.ExercisePlanEntity
 import io.github.arukoufx.vidalipe.data.MeasurementEntity
@@ -270,6 +272,33 @@ class ScreensTest {
             }
         }
         shot("50-ejercicios")
+    }
+
+    @Test fun `el agua en litros no deja un porcentaje vacio y se pide la cintura`() {
+        enter()
+        tap("Ninguna de estas")
+        tap("Guardar")
+        tap("Agregar medición")
+        val viewModel = ViewModelProvider(rule.activity)[AppViewModel::class.java]
+        viewModel.ocr.value = OcrState.Done(
+            mapOf(Field.WEIGHT_KG to Candidate(70.4), Field.BODY_WATER_L to Candidate(35.6), Field.WAIST_HIP_RATIO to Candidate(0.88)),
+        )
+        wait("Falta tu cintura")
+        shot("08c-informe-leido")
+        rule.onNodeWithText("Agua corporal (litros)").performScrollTo()
+        rule.onNodeWithText("35,6").assertExists()
+        rule.onNodeWithText("Agua corporal (%)").assertDoesNotExist()
+        rule.onNodeWithText("Proteínas (kg)").performScrollTo()
+        assertTrue(rule.onAllNodesWithText("No se pudo leer en la foto. Si está en tu informe, escríbelo.").fetchSemanticsNodes().size > 10)
+        shot("08d-informe-agua")
+        tap("Comparé los números con mi informe")
+        tap("Guardar")
+        tap("Cerrar")
+        tap("Progreso")
+        tap("Mis resultados")
+        wait("35,6\u00A0litros")
+        rule.onNodeWithText("35,6\u00A0litros").performScrollTo()
+        shot("08e-resultado-agua")
     }
 
     /** Un martes, con caminata y fuerza, para que la prueba no dependa del día en que se ejecuta. */

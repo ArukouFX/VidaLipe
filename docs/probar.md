@@ -46,6 +46,8 @@ Copia `app/build/outputs/apk/prueba/app-prueba.apk` al teléfono, ábrelo y acep
 **Informe por foto**
 - [ ] «Leer informe con la cámara» propone números y pide compararlos.
 - [ ] Con un informe de columnas y barras, aparecen también proteínas, minerales y los datos por zona.
+- [ ] El agua corporal aparece en litros o en porcentaje, según el informe.
+- [ ] Los datos que no se leyeron muestran un aviso.
 - [ ] No deja guardar sin confirmar la comparación.
 - [ ] Una foto sin números muestra un mensaje y permite cargar a mano.
 
