@@ -194,6 +194,16 @@ class StorageTest {
         assertTrue(AppState.from(repository.stored().first(), 20_001).ownPlan.isEmpty())
     }
 
+    @Test fun `la carga inicial no reemplaza un plan ya guardado`() = runBlocking {
+        dao.save(profile)
+        repository.loadInitial("Lunes\nCena: sopa", "Pan\nLeche")
+        repository.loadInitial("Lunes\nCena: tortilla", "Pan\nHuevos")
+        val state = AppState.from(repository.stored().first(), 20_001)
+        assertTrue(state.usesOwnPlan)
+        assertEquals(mapOf(MealSlot(0, MealType.DINNER) to "sopa"), state.ownPlan)
+        assertEquals(listOf("Pan", "Leche", "Huevos"), state.stored.custom.map { it.name })
+    }
+
     @Test fun `una condicion de seguridad deja sin menu ni compras`() {
         val stored = Stored(
             profile.copy(conditions = setOf(Condition.KIDNEY_DISEASE)),

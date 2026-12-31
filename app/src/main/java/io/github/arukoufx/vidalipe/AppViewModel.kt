@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -79,12 +80,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     init {
+        viewModelScope.launch(Dispatchers.IO) { loadInitial() }
         // El widget cambia solo cuando cambia algún dato.
         viewModelScope.launch(Dispatchers.Default) {
             // El resumen compartido queda un día, por si la otra app tarda en leerlo.
             File(app.cacheDir, "shared").listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > DAY_MS }?.forEach { it.delete() }
             state.filterNotNull().collectLatest { TodayWidget.update(app, it) }
         }
+    }
+
+    /** Solo un APK personal trae estos archivos. Espera a que el perfil esté completo. */
+    private suspend fun loadInitial() {
+        if (settings.initialLoaded) return
+        fun text(name: String) = try {
+            app.assets.open(name).bufferedReader().use { it.readText() }
+        } catch (_: IOException) {
+            null
+        }
+        val plan = text("plan.txt")
+        val shopping = text("compras.txt")
+        if (plan == null && shopping == null) return
+        state.filterNotNull().first { it.stored.profile?.conditions != null }
+        repository.loadInitial(plan, shopping)
+        settings.initialLoaded = true
     }
 
     val photos get() = repository.photos

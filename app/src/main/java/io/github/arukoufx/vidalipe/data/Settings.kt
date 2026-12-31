@@ -24,6 +24,11 @@ class Settings(context: Context) {
         get() = store.getLong("backup_snoozed", -1).takeIf { it >= 0 }
         set(value) = store.edit { putLong("backup_snoozed", value ?: -1) }
 
+    /** Los textos incluidos en un APK personal se cargan una sola vez. */
+    var initialLoaded: Boolean
+        get() = store.getBoolean("initial_loaded", false)
+        set(value) = store.edit { putBoolean("initial_loaded", value) }
+
     fun forgetBackups() {
         lastBackup = null
         backupSnoozed = null

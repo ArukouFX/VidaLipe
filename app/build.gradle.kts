@@ -59,6 +59,13 @@ android {
         }
     }
 
+    // APK de uso propio, con un plan y una lista ya cargados. Los archivos nunca se suben. Ver docs/probar.md.
+    if (providers.gradleProperty("personal").isPresent) {
+        val initial = rootProject.file("datos-privados/inicial")
+        require(initial.resolve("plan.txt").exists() || initial.resolve("compras.txt").exists()) { "Falta plan.txt o compras.txt en $initial" }
+        sourceSets.getByName("prueba").assets.directories.add(initial.path)
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true

@@ -27,6 +27,15 @@ El recorrido guarda imágenes de cada pantalla, a 720 x 1600, en `app/build/capt
 
 Copia `app/build/outputs/apk/prueba/app-prueba.apk` al teléfono, ábrelo y acepta instalarlo. Esta variante está optimizada como la versión final, pero se instala aparte, con sus propios datos.
 
+## APK personal con un plan ya cargado
+
+Para uso propio, se puede armar un APK que ya traiga un plan y una lista de compras:
+
+1. Guarda los textos en `datos-privados/inicial/plan.txt` y `datos-privados/inicial/compras.txt`. Git ignora esa carpeta.
+2. Compila con `./gradlew :app:assemblePrueba -Ppersonal`.
+
+Se cargan una sola vez, al completar el perfil, y no reemplazan un plan ya guardado. Ese APK contiene los textos: no lo compartas ni lo publiques.
+
 ## Lista de prueba en el Galaxy A12
 
 **Fluidez**

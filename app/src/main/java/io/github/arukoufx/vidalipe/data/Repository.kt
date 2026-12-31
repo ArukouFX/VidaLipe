@@ -60,6 +60,14 @@ class Repository(private val context: Context, private val database: VidaDatabas
         dao.profile().first()?.let { dao.save(it.copy(usesOwnPlan = written.isNotEmpty())) }
     }
 
+    /** Carga los textos de un APK personal. Un plan que ya estaba guardado no se reemplaza. */
+    suspend fun loadInitial(plan: String?, shopping: String?) {
+        if (plan != null && dao.ownMeals().first().isEmpty()) {
+            PlanText.parse(plan).meals.takeIf { it.isNotEmpty() }?.let { saveOwnPlan(it) }
+        }
+        if (shopping != null) addShopping(shopping)
+    }
+
     /** Agrega varios productos a la vez, sin repetir los que ya están. */
     suspend fun addShopping(text: String) = database.withTransaction {
         ShoppingText.items(text, dao.shoppingCustom().first().map { it.name }).forEach { dao.save(ShoppingCustomEntity(name = it)) }
