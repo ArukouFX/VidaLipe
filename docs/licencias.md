@@ -8,6 +8,7 @@ Todas las dependencias incluidas en el APK tienen licencias permisivas. Se puede
 |---|---|
 | AndroidX (Compose, Activity, Core, Lifecycle, Room) | Apache 2.0 |
 | Kotlin y kotlinx.coroutines | Apache 2.0 |
+| Íconos Material Symbols de Google | Apache 2.0 |
 | Tesseract4Android 4.9.0 | Apache 2.0 |
 | Tesseract OCR | Apache 2.0 |
 | Modelo `spa.traineddata` (tessdata_fast) | Apache 2.0 |

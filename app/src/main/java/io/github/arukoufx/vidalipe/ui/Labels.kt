@@ -1,6 +1,7 @@
 package io.github.arukoufx.vidalipe.ui
 
 import android.text.format.DateFormat
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -82,6 +83,49 @@ fun BmiBand.explanation() = when (this) {
     BmiBand.REFERENCE -> R.string.bmi_reference
     BmiBand.OVERWEIGHT -> R.string.bmi_overweight
     BmiBand.OBESITY -> R.string.bmi_obesity
+}
+
+@StringRes
+fun BmiBand.summary() = when (this) {
+    BmiBand.UNDERWEIGHT -> R.string.range_below
+    BmiBand.REFERENCE -> R.string.range_inside
+    BmiBand.OVERWEIGHT, BmiBand.OBESITY -> R.string.range_above
+}
+
+@StringRes
+fun WaistBand.summary() = when (this) {
+    WaistBand.BELOW_REFERENCE -> R.string.range_below
+    WaistBand.REFERENCE -> R.string.range_inside
+    WaistBand.INCREASED, WaistBand.HIGH -> R.string.range_above
+}
+
+@DrawableRes
+fun MealType.icon() = when (this) {
+    MealType.BREAKFAST -> R.drawable.ic_breakfast
+    MealType.LUNCH -> R.drawable.ic_lunch
+    MealType.SNACK -> R.drawable.ic_snack
+    MealType.DINNER -> R.drawable.ic_dinner
+}
+
+@DrawableRes
+fun FoodRole.icon() = when (this) {
+    FoodRole.GRAIN -> R.drawable.ic_grain
+    FoodRole.STARCH -> R.drawable.ic_starch
+    FoodRole.PROTEIN -> R.drawable.ic_protein
+    FoodRole.DAIRY -> R.drawable.ic_milk
+    FoodRole.VEGETABLE -> R.drawable.ic_vegetable
+    FoodRole.FRUIT -> R.drawable.ic_snack
+    FoodRole.FAT -> R.drawable.ic_fat
+    FoodRole.SNACK -> R.drawable.ic_seeds
+}
+
+@DrawableRes
+fun WorkoutType.icon() = when (this) {
+    WorkoutType.WALK -> R.drawable.ic_walk
+    WorkoutType.CARDIO -> R.drawable.ic_cardio
+    WorkoutType.STRENGTH -> R.drawable.ic_strength
+    WorkoutType.BALANCE -> R.drawable.ic_balance
+    WorkoutType.OTHER -> R.drawable.ic_other
 }
 
 @StringRes

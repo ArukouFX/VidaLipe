@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,11 +32,11 @@ import java.time.LocalDate
 fun WelcomeScreen(onStart: () -> Unit) = Page(stringResource(R.string.welcome_title), null) {
     Body(stringResource(R.string.welcome_what))
     Panel {
-        SectionTitle(stringResource(R.string.welcome_privacy_title))
+        IconText(R.drawable.ic_lock, stringResource(R.string.welcome_privacy_title), MaterialTheme.typography.titleLarge)
         Body(stringResource(R.string.welcome_privacy))
     }
     Panel {
-        SectionTitle(stringResource(R.string.welcome_health_title))
+        IconText(R.drawable.ic_health, stringResource(R.string.welcome_health_title), MaterialTheme.typography.titleLarge)
         Body(stringResource(R.string.welcome_health))
     }
     MainButton(stringResource(R.string.welcome_start), onClick = onStart)
@@ -51,7 +52,7 @@ fun BasicsScreen(current: ProfileEntity?, today: Long, onBack: () -> Unit, onSav
     var sex by rememberSaveable { mutableStateOf(current?.sex) }
     var tried by rememberSaveable { mutableStateOf(false) }
 
-    Page(stringResource(R.string.basics_title), onBack) {
+    Page(stringResource(R.string.basics_title), onBack, R.drawable.ic_person) {
         Body(stringResource(R.string.basics_why))
         NumberField(stringResource(R.string.field_age), age, if (tried) fieldError(Field.AGE, age, true) else null) { age = it }
         NumberField(
@@ -106,7 +107,7 @@ fun HealthScreen(current: Set<Condition>?, onBack: (() -> Unit)?, onSave: (Set<C
     var none by rememberSaveable { mutableStateOf(current?.isEmpty() ?: false) }
     var tried by rememberSaveable { mutableStateOf(false) }
 
-    Page(stringResource(R.string.health_title), onBack) {
+    Page(stringResource(R.string.health_title), onBack, R.drawable.ic_health) {
         Body(stringResource(R.string.health_why))
         Column {
             Condition.entries.forEach { condition ->
@@ -130,7 +131,7 @@ fun HealthScreen(current: Set<Condition>?, onBack: (() -> Unit)?, onSave: (Set<C
 
 @Composable
 fun ActivityScreen(profile: ProfileEntity, viewModel: AppViewModel, onBack: () -> Unit) =
-    Page(stringResource(R.string.activity_title), onBack) {
+    Page(stringResource(R.string.activity_title), onBack, R.drawable.ic_walk) {
         Body(stringResource(R.string.activity_why))
         Column(Modifier.selectableGroup()) {
             ActivityLevel.entries.forEach { level ->
@@ -146,7 +147,7 @@ fun ActivityScreen(profile: ProfileEntity, viewModel: AppViewModel, onBack: () -
 
 @Composable
 fun RestrictionsScreen(profile: ProfileEntity, viewModel: AppViewModel, onBack: () -> Unit) =
-    Page(stringResource(R.string.restrictions_title), onBack) {
+    Page(stringResource(R.string.restrictions_title), onBack, R.drawable.ic_block) {
         Body(stringResource(R.string.restrictions_why))
         Column {
             Restriction.entries.forEach { restriction ->
@@ -165,39 +166,43 @@ fun ProfileScreen(state: AppState, viewModel: AppViewModel, open: (Screen) -> Un
     val profile = state.stored.profile ?: return
     val soft by viewModel.softColors.collectAsStateWithLifecycle()
     val none = stringResource(R.string.not_set)
-    Page(stringResource(R.string.profile_title), onBack) {
+    Page(stringResource(R.string.profile_title), onBack, R.drawable.ic_person) {
         val age = AgeRules.currentAge(profile.recordedAge, profile.recordedAgeDay, state.today)
         NavRow(
             stringResource(R.string.profile_basics),
             stringResource(R.string.profile_basics_detail, age, profile.heightCm.text()),
+            R.drawable.ic_person,
         ) { open(Screen.BASICS) }
-        NavRow(stringResource(R.string.health_title), null) { open(Screen.HEALTH) }
+        NavRow(stringResource(R.string.health_title), null, R.drawable.ic_health) { open(Screen.HEALTH) }
         SectionTitle(stringResource(R.string.profile_section_optional))
         NavRow(
             stringResource(R.string.activity_title),
             profile.activity?.let { stringResource(it.label()) } ?: none,
+            R.drawable.ic_walk,
         ) { open(Screen.ACTIVITY) }
         val restrictions = profile.restrictions.sorted().map { stringResource(it.label()) }
         NavRow(
             stringResource(R.string.restrictions_title),
             restrictions.joinToString(", ").ifEmpty { none },
+            R.drawable.ic_block,
         ) { open(Screen.RESTRICTIONS) }
-        NavRow(stringResource(R.string.profile_report), stringResource(R.string.profile_report_detail)) { open(Screen.MEASURE) }
-        NavRow(stringResource(R.string.profile_photo), stringResource(R.string.profile_photo_detail)) { open(Screen.PHOTOS) }
+        NavRow(stringResource(R.string.profile_report), stringResource(R.string.profile_report_detail), R.drawable.ic_report) { open(Screen.MEASURE) }
+        NavRow(stringResource(R.string.profile_photo), stringResource(R.string.profile_photo_detail), R.drawable.ic_camera) { open(Screen.PHOTOS) }
         SectionTitle(stringResource(R.string.profile_section_app))
         NavRow(
             stringResource(R.string.colors_title),
             stringResource(if (soft) R.string.colors_soft else R.string.colors_neon),
+            R.drawable.ic_palette,
         ) { open(Screen.COLORS) }
-        NavRow(stringResource(R.string.data_title), null) { open(Screen.DATA) }
-        NavRow(stringResource(R.string.sources_title), null) { open(Screen.SOURCES) }
+        NavRow(stringResource(R.string.data_title), null, R.drawable.ic_save) { open(Screen.DATA) }
+        NavRow(stringResource(R.string.sources_title), null, R.drawable.ic_book) { open(Screen.SOURCES) }
     }
 }
 
 @Composable
 fun ColorsScreen(viewModel: AppViewModel, onBack: () -> Unit) {
     val soft by viewModel.softColors.collectAsStateWithLifecycle()
-    Page(stringResource(R.string.colors_title), onBack) {
+    Page(stringResource(R.string.colors_title), onBack, R.drawable.ic_palette) {
         Column(Modifier.selectableGroup()) {
             ChoiceRow(stringResource(R.string.colors_neon), stringResource(R.string.colors_neon_detail), !soft) {
                 viewModel.setSoftColors(false)
@@ -219,7 +224,7 @@ fun DataScreen(viewModel: AppViewModel, onBack: () -> Unit) {
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.import(uri)
     }
-    Page(stringResource(R.string.data_title), onBack) {
+    Page(stringResource(R.string.data_title), onBack, R.drawable.ic_save) {
         Callout(stringResource(R.string.data_warning_title)) { Body(stringResource(R.string.data_warning)) }
         SectionTitle(stringResource(R.string.data_export_title))
         Body(stringResource(R.string.data_export_text))
@@ -248,7 +253,7 @@ fun DataScreen(viewModel: AppViewModel, onBack: () -> Unit) {
 @Composable
 fun SourcesScreen(onBack: () -> Unit) {
     val uriHandler = LocalUriHandler.current
-    Page(stringResource(R.string.sources_title), onBack) {
+    Page(stringResource(R.string.sources_title), onBack, R.drawable.ic_book) {
         Body(stringResource(R.string.sources_intro))
         Source.entries.filter { it != Source.PROJECT_RULE }.forEach { source ->
             NavRow(source.citation, stringResource(R.string.sources_open)) {

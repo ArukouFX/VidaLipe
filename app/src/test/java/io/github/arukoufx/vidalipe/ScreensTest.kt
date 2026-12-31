@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -56,6 +57,7 @@ class ScreensTest {
     }
 
     private fun enter(age: String = "40") {
+        wait("Empezar")
         shot("01-bienvenida")
         tap("Empezar")
         type("Edad (años)", age)
@@ -80,12 +82,15 @@ class ScreensTest {
         tap("Mis resultados")
         wait("27,3")
         shot("05-resultados")
+        rule.onAllNodesWithText("Ver más").onFirst().performScrollTo().performClick()
+        wait("Fuente:")
+        shot("05b-resultados-detalle")
         tap("Volver")
-        tap("Menú de la semana")
+        tap("Menú")
         wait("Desayuno")
         shot("06-menu")
         tap("Volver")
-        tap("Lista de compras")
+        tap("Compras")
         wait("comprados")
         shot("07-compras")
         tap("Volver")
@@ -98,7 +103,7 @@ class ScreensTest {
         wait("Listo. Quedó guardado")
         tap("Cerrar")
 
-        tap("Seguimiento")
+        tap("Progreso")
         shot("09-seguimiento")
         tap("Peso")
         wait("Cambio desde")
@@ -112,7 +117,7 @@ class ScreensTest {
         tap("Volver")
         tap("Volver")
 
-        tap("Recordatorio de agua")
+        tap("Agua")
         wait("1,6 litros")
         shot("12-agua")
         tap("Volver")
@@ -120,7 +125,7 @@ class ScreensTest {
         wait("Todavía no hay noches")
         shot("13-sueno")
         tap("Volver")
-        tap("Perfil y ajustes")
+        tap("Perfil")
         shot("14-perfil")
         tap("Colores")
         tap("Suaves")
@@ -138,10 +143,10 @@ class ScreensTest {
         rule.onNodeWithText("kcal", substring = true).assertDoesNotExist()
         shot("20-derivacion")
         tap("Volver")
-        tap("Menú de la semana")
+        tap("Menú")
         wait("Consulta con un profesional")
         tap("Volver")
-        tap("Recordatorio de agua")
+        tap("Agua")
         wait("la app no sugiere una cantidad")
         rule.onNodeWithText("Usar esta cantidad").assertDoesNotExist()
     }
@@ -153,7 +158,7 @@ class ScreensTest {
         tap("Mis resultados")
         wait("Antes de los 18 años")
         tap("Volver")
-        tap("Seguimiento")
+        tap("Progreso")
         tap("Fotos")
         wait("esta sección no está disponible")
         rule.onNodeWithText("Tomar foto").assertDoesNotExist()
@@ -170,5 +175,8 @@ class ScreensTest {
         tap("Mis resultados")
         wait("27,3")
         shot("31-letra-grande-resultados")
+        tap("Menú")
+        wait("Desayuno")
+        shot("32-letra-grande-menu")
     }
 }

@@ -3,6 +3,7 @@ package io.github.arukoufx.vidalipe.ui
 import android.graphics.Bitmap
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -59,21 +60,23 @@ import io.github.arukoufx.vidalipe.data.WorkoutEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-enum class Metric(@param:StringRes val title: Int, @param:StringRes val unit: Int, val read: (MeasurementEntity) -> Double?) {
-    WEIGHT(R.string.tracking_weight, R.string.unit_kg, { it.weightKg }),
-    WAIST(R.string.tracking_waist, R.string.unit_cm, { it.waistCm }),
+enum class Metric(@param:StringRes val title: Int, @param:StringRes val unit: Int, @param:DrawableRes val icon: Int, val read: (MeasurementEntity) -> Double?) {
+    WEIGHT(R.string.tracking_weight, R.string.unit_kg, R.drawable.ic_measure, { it.weightKg }),
+    WAIST(R.string.tracking_waist, R.string.unit_cm, R.drawable.ic_waist, { it.waistCm }),
 }
 
 @Composable
 fun TrackingScreen(state: AppState, open: (Screen) -> Unit, onBack: () -> Unit) =
-    Page(stringResource(R.string.tracking_title), onBack) {
+    Page(stringResource(R.string.tracking_title), onBack, R.drawable.ic_progress) {
         @Composable
         fun count(n: Int) = if (n == 0) stringResource(R.string.tracking_count_none)
         else pluralStringResource(R.plurals.records, n, n)
-        NavRow(stringResource(R.string.tracking_weight), count(state.stored.measurements.count { it.weightKg != null })) { open(Screen.WEIGHT) }
-        NavRow(stringResource(R.string.tracking_waist), count(state.stored.measurements.count { it.waistCm != null })) { open(Screen.WAIST) }
-        NavRow(stringResource(R.string.tracking_photos), count(state.stored.photos.size)) { open(Screen.PHOTOS) }
-        NavRow(stringResource(R.string.tracking_workout), count(state.stored.workouts.size)) { open(Screen.WORKOUT) }
+        NavRow(stringResource(R.string.home_results), stringResource(R.string.today_results), R.drawable.ic_results) { open(Screen.RESULTS) }
+        NavRow(stringResource(R.string.tracking_weight), count(state.stored.measurements.count { it.weightKg != null }), R.drawable.ic_measure) { open(Screen.WEIGHT) }
+        NavRow(stringResource(R.string.tracking_waist), count(state.stored.measurements.count { it.waistCm != null }), R.drawable.ic_waist) { open(Screen.WAIST) }
+        NavRow(stringResource(R.string.tracking_workout), count(state.stored.workouts.size), R.drawable.ic_walk) { open(Screen.WORKOUT) }
+        NavRow(stringResource(R.string.sleep_title), count(state.stored.sleep.size), R.drawable.ic_sleep) { open(Screen.SLEEP) }
+        NavRow(stringResource(R.string.tracking_photos), count(state.stored.photos.size), R.drawable.ic_camera) { open(Screen.PHOTOS) }
     }
 
 @Composable
@@ -82,8 +85,8 @@ fun MetricScreen(metric: Metric, state: AppState, viewModel: AppViewModel, open:
     val points = rows.map { WeightPoint(it.epochDay, checkNotNull(metric.read(it))) }
     var toDelete by rememberSaveable { mutableLongStateOf(0L) }
     val unit = stringResource(metric.unit)
-    ListPage(stringResource(metric.title), onBack) {
-        item { MainButton(stringResource(R.string.measure_title)) { open(Screen.MEASURE) } }
+    ListPage(stringResource(metric.title), onBack, metric.icon) {
+        item { MainButton(stringResource(R.string.measure_title), icon = R.drawable.ic_add) { open(Screen.MEASURE) } }
         if (!state.mayShowBodyTrend) {
             item { Body(stringResource(R.string.tracking_no_trend)) }
             return@ListPage
@@ -227,7 +230,7 @@ fun PhotosScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
     var toDelete by rememberSaveable { mutableLongStateOf(0L) }
     var before by rememberSaveable { mutableIntStateOf(0) }
     var after by rememberSaveable { mutableIntStateOf(Int.MAX_VALUE) }
-    ListPage(stringResource(R.string.photos_title), onBack) {
+    ListPage(stringResource(R.string.photos_title), onBack, R.drawable.ic_camera) {
         if (!state.mayUseBodyPhotos) {
             item { Body(stringResource(R.string.photos_unavailable)) }
         } else {
@@ -298,12 +301,12 @@ fun WorkoutScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
     var tried by rememberSaveable { mutableStateOf(false) }
     var toDelete by rememberSaveable { mutableLongStateOf(0L) }
     val workouts = state.stored.workouts
-    ListPage(stringResource(R.string.workout_title), onBack) {
+    ListPage(stringResource(R.string.workout_title), onBack, R.drawable.ic_walk) {
         item { WeekPanel(state) }
         item {
             Column(Modifier.selectableGroup()) {
-                SectionTitle(stringResource(R.string.workout_add))
-                WorkoutType.entries.forEach { ChoiceRow(stringResource(it.label()), selected = type == it) { type = it } }
+                SectionTitle(stringResource(R.string.workout_add), R.drawable.ic_add)
+                WorkoutType.entries.forEach { ChoiceRow(stringResource(it.label()), selected = type == it, icon = it.icon()) { type = it } }
             }
         }
         item {
@@ -358,18 +361,20 @@ private fun WeekPanel(state: AppState) = Panel {
         state.stored.workouts.map { Workout(it.epochDay, it.type, it.minutes, it.intensity) }, state.today,
     )
     val reference = state.person?.let(WorkoutTracking::reference)
-    Text(stringResource(R.string.workout_week), style = MaterialTheme.typography.titleMedium)
-    Text(stringResource(R.string.workout_total, week.totalMinutes), style = MaterialTheme.typography.titleLarge)
+    IconText(R.drawable.ic_calendar, stringResource(R.string.workout_week), MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.workout_total, week.totalMinutes), style = MaterialTheme.typography.displaySmall)
     if (reference == null) {
         Body(stringResource(R.string.workout_blocked))
     } else {
-        Body(stringResource(R.string.workout_moderate, week.moderateEquivalentMinutes))
-        Body(stringResource(R.string.workout_strength_days, week.strengthDays))
-        if (reference.balanceDays != null) Body(stringResource(R.string.workout_balance_days, week.balanceDays))
-        Note(
-            stringResource(R.string.workout_reference, reference.minutes, reference.strengthDays) +
-                reference.balanceDays?.let { " " + stringResource(R.string.workout_reference_balance, it) }.orEmpty(),
-        )
-        Note(stringResource(R.string.source, Source.WHO_ACTIVITY.citation))
+        Details {
+            Body(stringResource(R.string.workout_moderate, week.moderateEquivalentMinutes))
+            Body(stringResource(R.string.workout_strength_days, week.strengthDays))
+            if (reference.balanceDays != null) Body(stringResource(R.string.workout_balance_days, week.balanceDays))
+            Note(
+                stringResource(R.string.workout_reference, reference.minutes, reference.strengthDays) +
+                    reference.balanceDays?.let { " " + stringResource(R.string.workout_reference_balance, it) }.orEmpty(),
+            )
+            Note(stringResource(R.string.source, Source.WHO_ACTIVITY.citation))
+        }
     }
 }

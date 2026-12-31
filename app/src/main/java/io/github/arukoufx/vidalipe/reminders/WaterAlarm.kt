@@ -20,7 +20,9 @@ import android.os.Vibrator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
@@ -199,7 +201,8 @@ class WaterAlarmActivity : ComponentActivity() {
             LaunchedEffect(ringing) { if (!ringing) finish() }
             VidaTheme(softColors = false) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    Page(stringResource(R.string.water_alarm_title), null) {
+                    Box(Modifier.safeDrawingPadding()) {
+                    Page(stringResource(R.string.water_alarm_title), null, R.drawable.ic_water) {
                         if (dose > 0) Body(stringResource(R.string.water_dose, dose))
                         MainButton(stringResource(R.string.water_stop)) {
                             WaterAlarmService.send(this@WaterAlarmActivity, WaterAlarmService.ACTION_STOP)
@@ -207,6 +210,7 @@ class WaterAlarmActivity : ComponentActivity() {
                         OtherButton(stringResource(R.string.water_snooze)) {
                             WaterAlarmService.send(this@WaterAlarmActivity, WaterAlarmService.ACTION_SNOOZE)
                         }
+                    }
                     }
                 }
             }

@@ -32,6 +32,11 @@ Copia `app/build/outputs/apk/prueba/app-prueba.apk` al teléfono, ábrelo y acep
 - [ ] «Mis alimentos» y «Lista de compras» se desplazan sin saltos.
 - [ ] Con la letra más grande del teléfono no se corta ningún texto.
 
+**Orientación**
+- [ ] «Hoy» muestra las comidas, la próxima toma de agua, el sueño y el ejercicio del día.
+- [ ] La barra de abajo marca la sección en la que estás.
+- [ ] «Ver más» muestra la explicación y la fuente.
+
 **Privacidad**
 - [ ] En los ajustes del teléfono, la app no tiene acceso a internet.
 - [ ] En modo avión todo funciona.

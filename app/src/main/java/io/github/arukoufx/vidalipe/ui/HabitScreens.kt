@@ -51,7 +51,7 @@ import kotlin.math.roundToInt
 @Composable
 fun TimeRow(label: String, minute: MinuteOfDay?, onChange: (MinuteOfDay) -> Unit) {
     val context = LocalContext.current
-    NavRow(label, minute?.let { timeText(it) } ?: stringResource(R.string.time_choose)) {
+    NavRow(label, minute?.let { timeText(it) } ?: stringResource(R.string.time_choose), R.drawable.ic_clock) {
         val start = minute ?: (8 * 60)
         TimePickerDialog(
             context, { _, hour, min -> onChange(hour * 60 + min) },
@@ -100,9 +100,12 @@ fun WaterScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
         viewModel.saveReminders(draft, R.string.water_notice_on)
     }
 
-    Page(stringResource(R.string.water_title), onBack) {
+    Page(stringResource(R.string.water_title), onBack, R.drawable.ic_water) {
         Panel {
-            Body(stringResource(if (saved.waterEnabled) R.string.water_on else R.string.water_off))
+            IconText(
+                R.drawable.ic_alarm, stringResource(if (saved.waterEnabled) R.string.water_on else R.string.water_off),
+                MaterialTheme.typography.titleMedium,
+            )
             if (saved.waterEnabled) {
                 OtherButton(stringResource(R.string.water_turn_off)) {
                     viewModel.saveReminders(saved.copy(waterEnabled = false))
@@ -110,14 +113,16 @@ fun WaterScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
             }
         }
 
-        SectionTitle(stringResource(R.string.water_amount_title))
+        SectionTitle(stringResource(R.string.water_amount_title), R.drawable.ic_water)
         if (reference != null) {
             Panel {
                 Text(stringResource(R.string.water_reference, (reference / 1000.0).text()), style = MaterialTheme.typography.titleLarge)
                 OriginTag(Origin.ESTIMATED)
-                Body(stringResource(R.string.water_reference_text))
-                Note(stringResource(R.string.source, Source.EFSA_WATER.citation))
                 OtherButton(stringResource(R.string.water_use_reference)) { amount = (reference / 1000.0).text() }
+                Details {
+                    Body(stringResource(R.string.water_reference_text))
+                    Note(stringResource(R.string.source, Source.EFSA_WATER.citation))
+                }
             }
             Note(stringResource(R.string.water_care))
         } else {
@@ -128,7 +133,7 @@ fun WaterScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
         ) { amount = it }
 
         Column(Modifier.selectableGroup()) {
-            SectionTitle(stringResource(R.string.water_interval_title))
+            SectionTitle(stringResource(R.string.water_interval_title), R.drawable.ic_clock)
             WaterRules.INTERVALS.forEach {
                 ChoiceRow(durationText(it), selected = interval == it) { interval = it }
             }
@@ -145,10 +150,10 @@ fun WaterScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
             }
         }
 
-        SectionTitle(stringResource(R.string.water_sound_title))
+        SectionTitle(stringResource(R.string.water_sound_title), R.drawable.ic_music)
         SoundPicker(sound) { sound = it }
         CheckRow(stringResource(R.string.water_vibrate), checked = vibrates) { vibrates = it }
-        Note(stringResource(R.string.water_sound_note))
+        Details { Note(stringResource(R.string.water_sound_note)) }
 
         if (denied) ErrorText(stringResource(R.string.notifications_denied))
         AlarmPermissions(context)
@@ -201,7 +206,7 @@ private fun SoundPicker(sound: String?, onChange: (String?) -> Unit) {
     }
     Body(stringResource(if (sound == null) R.string.water_sound_default else R.string.water_sound_chosen))
     val title = stringResource(R.string.water_pick_tone)
-    OtherButton(title) {
+    OtherButton(title, icon = R.drawable.ic_alarm) {
         val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
             .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
             .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
@@ -209,7 +214,7 @@ private fun SoundPicker(sound: String?, onChange: (String?) -> Unit) {
             .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, sound?.toUri())
         runCatching { ringtone.launch(intent) }
     }
-    OtherButton(stringResource(R.string.water_pick_music)) { runCatching { music.launch(arrayOf("audio/*")) } }
+    OtherButton(stringResource(R.string.water_pick_music), icon = R.drawable.ic_music) { runCatching { music.launch(arrayOf("audio/*")) } }
 }
 
 @Composable
@@ -235,11 +240,11 @@ fun SleepScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
         viewModel.saveReminders(reminders.copy(sleepReminderMinute = pendingReminder), R.string.sleep_notice_on)
     }
 
-    ListPage(stringResource(R.string.sleep_title), onBack) {
+    ListPage(stringResource(R.string.sleep_title), onBack, R.drawable.ic_sleep) {
         item { SleepAverages(state) }
         item {
             Column(Modifier.selectableGroup()) {
-                SectionTitle(stringResource(R.string.sleep_add))
+                SectionTitle(stringResource(R.string.sleep_add), R.drawable.ic_add)
                 ChoiceRow(stringResource(R.string.sleep_today), selected = day == state.today) { day = state.today }
                 ChoiceRow(stringResource(R.string.sleep_yesterday), selected = day == state.today - 1) { day = state.today - 1 }
             }
@@ -267,7 +272,7 @@ fun SleepScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
             }
         }
         item {
-            SectionTitle(stringResource(R.string.sleep_reminder_title))
+            SectionTitle(stringResource(R.string.sleep_reminder_title), R.drawable.ic_alarm)
             Body(stringResource(R.string.sleep_reminder_text))
         }
         item {
@@ -306,7 +311,7 @@ private fun SleepAverages(state: AppState) = Panel {
     val nights = state.stored.sleep.map { SleepNight(it.wakeDay, it.asleep, it.awake) }
     val week = SleepRules.average(nights, state.today, 7)
     val month = SleepRules.average(nights, state.today, 30)
-    Text(stringResource(R.string.sleep_average_title), style = MaterialTheme.typography.titleMedium)
+    IconText(R.drawable.ic_sleep, stringResource(R.string.sleep_average_title), MaterialTheme.typography.titleMedium)
     if (month == null) {
         Body(stringResource(R.string.sleep_none))
     } else {

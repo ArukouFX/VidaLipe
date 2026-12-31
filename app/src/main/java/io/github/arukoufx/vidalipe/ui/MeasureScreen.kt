@@ -35,13 +35,13 @@ fun ImageButtons(camera: String, gallery: String, newCapture: () -> Uri, enabled
         pending?.takeIf { ok }?.let(onImage)
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(onImage) }
-    OtherButton(camera, enabled) {
+    OtherButton(camera, enabled, R.drawable.ic_camera) {
         val uri = newCapture()
         pending = uri
         noCamera = runCatching { take.launch(uri) }.isFailure
     }
     if (noCamera) ErrorText(stringResource(R.string.error_camera))
-    OtherButton(gallery, enabled) {
+    OtherButton(gallery, enabled, R.drawable.ic_image) {
         pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 }
@@ -51,6 +51,7 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
     val ocr by viewModel.ocr.collectAsStateWithLifecycle()
     var texts by rememberSaveable { mutableStateOf(mapOf<String, String>()) }
     var fromPhoto by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var showReport by rememberSaveable { mutableStateOf(false) }
     var compared by rememberSaveable { mutableStateOf(false) }
     var tried by rememberSaveable { mutableStateOf(false) }
     var unusual by rememberSaveable { mutableStateOf(false) }
@@ -103,13 +104,12 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
         ) { texts = texts + (field.name to it) }
     }
 
-    Page(stringResource(R.string.measure_title), onBack) {
+    Page(stringResource(R.string.measure_title), onBack, R.drawable.ic_measure) {
         Body(stringResource(R.string.measure_intro))
-        SectionTitle(stringResource(R.string.measure_body))
-        Input(Field.WEIGHT_KG)
+                Input(Field.WEIGHT_KG)
         Input(Field.WAIST_CM, stringResource(R.string.measure_waist_help))
 
-        SectionTitle(stringResource(R.string.measure_report))
+        SectionTitle(stringResource(R.string.measure_report), R.drawable.ic_report)
         Body(stringResource(R.string.measure_report_help))
         ImageButtons(
             stringResource(R.string.measure_camera), stringResource(R.string.measure_gallery),
@@ -126,7 +126,9 @@ fun MeasureScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) 
                 if (done?.found.isNullOrEmpty()) ErrorText(stringResource(R.string.ocr_nothing))
                 else Callout(stringResource(R.string.ocr_done_title)) { Body(stringResource(R.string.ocr_done)) }
         }
-        reportFields.forEach { Input(it) }
+        // Los campos del informe aparecen al pedirlos o cuando la foto encontró números.
+        if (showReport || fromPhoto.isNotEmpty()) reportFields.forEach { Input(it) }
+        else OtherButton(stringResource(R.string.measure_type), icon = R.drawable.ic_report) { showReport = true }
 
         if (fromPhoto.isNotEmpty()) {
             CheckRow(stringResource(R.string.ocr_confirm), checked = compared) { compared = it }

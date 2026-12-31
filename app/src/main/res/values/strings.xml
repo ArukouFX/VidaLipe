@@ -13,6 +13,19 @@
     <string name="delete">Borrar</string>
     <string name="close">Cerrar</string>
     <string name="source">Fuente: %1$s</string>
+    <string name="more">Ver más</string>
+    <string name="less">Ver menos</string>
+    <string name="what_is">¿Qué es?</string>
+    <string name="range_you">Tú</string>
+    <string name="range_reference">Referencia</string>
+    <string name="range_below">Por debajo del rango de referencia.</string>
+    <string name="range_inside">Dentro del rango de referencia.</string>
+    <string name="range_above">Por encima del rango de referencia.</string>
+    <string name="tab_home">Hoy</string>
+    <string name="tab_menu">Menú</string>
+    <string name="tab_shopping">Compras</string>
+    <string name="tab_progress">Progreso</string>
+    <string name="tab_profile">Perfil</string>
     <string name="notice_saved">Listo. Quedó guardado en tu teléfono.</string>
     <string name="notice_exported">Listo. La copia quedó en el lugar que elegiste.</string>
     <string name="notice_imported">Listo. Se cargaron los datos de la copia.</string>
@@ -42,19 +55,19 @@
     <string name="welcome_start">Empezar</string>
 
     <!-- Inicio -->
-    <string name="home_measure">Agregar medición</string>
-    <string name="home_measure_none">Peso, cintura o informe</string>
-    <string name="home_measure_last">Último peso: %1$s kg, %2$s</string>
     <string name="home_results">Mis resultados</string>
-    <string name="home_results_detail">Qué significan tus medidas</string>
-    <string name="home_menu">Menú de la semana</string>
-    <string name="home_menu_detail">Cuatro comidas por día</string>
-    <string name="home_shopping">Lista de compras</string>
-    <string name="home_shopping_detail">Qué comprar y por qué</string>
-    <string name="home_tracking">Seguimiento</string>
-    <string name="home_tracking_detail">Peso, cintura, fotos y ejercicio</string>
-    <string name="home_profile">Perfil y ajustes</string>
-    <string name="home_profile_detail">Tus datos, colores y copias</string>
+    <string name="today_date">%1$s, %2$s</string>
+    <string name="today_meals">Comidas de hoy</string>
+    <string name="today_menu_open">Ver menú completo</string>
+    <string name="today_menu_blocked">Consulta con un profesional</string>
+    <string name="today_water">Agua</string>
+    <string name="today_water_off">Alarma apagada</string>
+    <string name="today_water_next">Próxima alarma: %1$s</string>
+    <string name="today_water_dose">Próxima alarma: %1$s, unos %2$d ml</string>
+    <string name="today_sleep">Sueño</string>
+    <string name="today_sleep_none">Anotar la noche</string>
+    <string name="today_workout_none">Anotar ejercicio</string>
+    <string name="today_results">Peso, cintura y energía, explicados</string>
     <string name="home_disclaimer">VidaLipe es una guía general. No diagnostica ni reemplaza a un profesional.</string>
 
     <!-- Perfil -->
@@ -84,6 +97,7 @@
     <string name="condition_kidney">Enfermedad renal</string>
     <string name="condition_eating">Trastorno alimentario, ahora o en el pasado</string>
     <string name="condition_medical_diet">Dieta indicada por un profesional, o insulina u otra medicación que exige cuidar las comidas</string>
+    <string name="activity_choose">Indicar mi actividad</string>
     <string name="activity_title">Nivel de actividad</string>
     <string name="activity_why">Ayuda a estimar cuánta energía usas en el día.</string>
     <string name="activity_light">Tranquilo</string>
@@ -125,10 +139,10 @@
     <!-- Medición -->
     <string name="measure_title">Agregar medición</string>
     <string name="measure_intro">Completa solo lo que tengas.</string>
-    <string name="measure_body">Con balanza y cinta</string>
     <string name="measure_waist_help">Mide a mitad de camino entre la última costilla y la cadera, sin apretar.</string>
-    <string name="measure_report">Con informe de composición corporal</string>
-    <string name="measure_report_help">Escribe los números o léelos de una foto. La foto no se guarda.</string>
+    <string name="measure_report">Informe corporal</string>
+    <string name="measure_type">Escribir los números</string>
+    <string name="measure_report_help">Opcional. La foto no se guarda.</string>
     <string name="measure_camera">Leer informe con la cámara</string>
     <string name="measure_gallery">Elegir foto del informe</string>
     <string name="ocr_reading">Leyendo la foto en tu teléfono. Puede tardar hasta un minuto.</string>
@@ -181,9 +195,10 @@
     <string name="energy_age">La fórmula se estudió entre los 19 y los 78 años. A tu edad tiene más margen de error.</string>
     <string name="protein_title">Proteínas por día</string>
     <string name="protein_value">%1$d g</string>
+    <string name="protein_summary">Mínimo de referencia para tu peso.</string>
     <string name="protein_text">Es el mínimo de referencia para una persona adulta sana de tu peso. A partir de los 65 años suele convenir más: consúltalo.</string>
     <string name="report_title">Tu informe</string>
-    <string name="report_intro">Del %1$s. Los equipos estiman estos datos con una corriente eléctrica suave. Cambian según el agua, la comida y el ejercicio. Compáralos solo con el mismo equipo.</string>
+    <string name="report_intro">Los equipos estiman estos datos con una corriente eléctrica suave. Cambian según el agua, la comida y el ejercicio. Compáralos solo con el mismo equipo.</string>
     <string name="report_fat">Es la parte de tu peso que es grasa. El cuerpo necesita una parte para funcionar.</string>
     <string name="report_fat_mass">Son unos %1$s kg de tu peso.</string>
     <string name="report_muscle">El músculo te da fuerza y equilibrio. El ejercicio de fuerza ayuda a cuidarlo.</string>
@@ -205,8 +220,9 @@
     <!-- Menú -->
     <string name="menu_title">Menú de la semana</string>
     <string name="menu_today">%1$s (hoy)</string>
-    <string name="menu_previous">Día anterior</string>
-    <string name="menu_next">Día siguiente</string>
+    <string name="menu_previous">Anterior</string>
+    <string name="menu_next">Siguiente</string>
+    <string name="menu_total">Total del día</string>
     <string name="menu_energy">Unas %1$d kcal y %2$d g de proteínas</string>
     <string name="menu_raw">Las cantidades son en crudo y sin cáscara. Cocina bien las legumbres y la yuca.</string>
     <string name="menu_change">Cambiar menú</string>
@@ -236,7 +252,7 @@
     <string name="shopping_title">Lista de compras</string>
     <string name="shopping_intro">Para el menú de esta semana. Revisa primero lo que ya tienes en casa.</string>
     <string name="shopping_done">%1$d de %2$d comprados</string>
-    <string name="shopping_why">%1$s Se usa en: %2$s.</string>
+    <string name="shopping_why">Se usa en: %1$s.</string>
     <string name="shopping_times">%1$d comidas</string>
     <string name="shopping_liked">Lo marcaste como «Me gusta».</string>
     <string name="shopping_day_meal">%1$s (%2$s)</string>
@@ -254,7 +270,7 @@
     <string name="shopping_no_menu">No hay un menú activo. Puedes anotar tus propios productos.</string>
 
     <!-- Seguimiento -->
-    <string name="tracking_title">Seguimiento</string>
+    <string name="tracking_title">Progreso</string>
     <string name="tracking_weight">Peso</string>
     <string name="tracking_waist">Cintura</string>
     <string name="tracking_photos">Fotos</string>
@@ -334,12 +350,11 @@
     <string name="sources_rules_text">La app no ofrece bajar de peso desde los 65 años ni con IMC menor a 25. Tampoco propone menos energía que la que usas en reposo.</string>
     <string name="sources_food">Los valores de los alimentos son promedios y pueden variar según la marca.</string>
     <string name="sources_license">VidaLipe usa la licencia PolyForm Noncommercial 1.0.0: es gratuita para fines no comerciales.</string>
-    <string name="sources_third">Usa componentes libres: AndroidX, Kotlin, Tesseract, Tesseract4Android, Leptonica, libpng y libjpeg. Este software se basa en parte en el trabajo del Independent JPEG Group.</string>
+    <string name="sources_third">Usa componentes libres: AndroidX, Kotlin, íconos Material Symbols de Google, Tesseract, Tesseract4Android, Leptonica, libpng y libjpeg. Este software se basa en parte en el trabajo del Independent JPEG Group.</string>
     <string name="sources_version">Versión %1$s</string>
 
     <!-- Agua -->
     <string name="water_title">Recordatorio de agua</string>
-    <string name="water_home_detail">Alarma, frecuencia y cantidad</string>
     <string name="water_on">La alarma está encendida.</string>
     <string name="water_off">La alarma está apagada.</string>
     <string name="water_turn_on">Encender alarma</string>
@@ -383,7 +398,6 @@
 
     <!-- Sueño -->
     <string name="sleep_title">Sueño</string>
-    <string name="sleep_home_detail">Horas de sueño y promedio</string>
     <string name="sleep_notification">¿A qué hora te dormiste y despertaste? Anótalo aquí.</string>
     <string name="sleep_average_title">Promedio por noche</string>
     <string name="sleep_average_week">Últimos 7 días. Noches anotadas: %1$d</string>

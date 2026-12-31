@@ -41,4 +41,4 @@ Antes de publicar:
 
 ## 4. Crear la publicación
 
-En GitHub, abre *Releases*, *Draft a new release*, crea la etiqueta `v0.1.0` y adjunta el APK.
+En GitHub, abre *Releases*, *Draft a new release*, crea la etiqueta `v0.2.0` y adjunta el APK.
