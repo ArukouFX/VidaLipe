@@ -56,10 +56,10 @@ private enum class Tab(@param:StringRes val label: Int, @param:DrawableRes val i
 }
 
 /** Formularios: sin barra, para no perder por error lo que se está escribiendo. */
-private val forms = setOf(Screen.MEASURE, Screen.BASICS, Screen.HEALTH, Screen.WATER)
+private val forms = setOf(Screen.MEASURE, Screen.BASICS, Screen.HEALTH, Screen.WATER, Screen.OWN_PLAN)
 
 enum class Screen {
-    HOME, MEASURE, RESULTS, MENU, FOODS, SHOPPING, TRACKING, WEIGHT, WAIST, PHOTOS, WORKOUT, PLAN, WATER, SLEEP,
+    HOME, MEASURE, RESULTS, MENU, OWN_PLAN, FOODS, SHOPPING, TRACKING, WEIGHT, WAIST, PHOTOS, WORKOUT, PLAN, WATER, SLEEP,
     PROFILE, BASICS, HEALTH, ACTIVITY, RESTRICTIONS, COLORS, DATA, LOCK, SUMMARY, SOURCES,
 }
 
@@ -129,6 +129,7 @@ private fun AppContent(state: AppState, viewModel: AppViewModel) {
                     Screen.HOME -> HomeScreen(state, viewModel, open)
                     Screen.MEASURE -> MeasureScreen(state, viewModel, back)
                     Screen.RESULTS -> ResultsScreen(state, viewModel, open, back)
+                    Screen.OWN_PLAN -> OwnPlanScreen(state, viewModel, back)
                     Screen.MENU -> MenuScreen(state, viewModel, open, back)
                     Screen.FOODS -> FoodsScreen(state, viewModel, back)
                     Screen.SHOPPING -> ShoppingScreen(state, viewModel, back)

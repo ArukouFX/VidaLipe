@@ -24,6 +24,8 @@ class MigrationTest {
 
     @Test fun `la version 2 pasa a la actual con sus datos`() = migrate(2)
 
+    @Test fun `la version 3 pasa a la actual con sus datos`() = migrate(3)
+
     private fun migrate(version: Int) = runBlocking {
         val schema = JSONObject(File("schemas/${VidaDatabase::class.java.name}/$version.json").readText()).getJSONObject("database")
         val file = app.getDatabasePath("vidalipe.db").apply { parentFile?.mkdirs() }

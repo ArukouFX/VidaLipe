@@ -5,7 +5,10 @@ import android.net.Uri
 import androidx.room.withTransaction
 import io.github.arukoufx.vidalipe.Stored
 import io.github.arukoufx.vidalipe.core.Food
+import io.github.arukoufx.vidalipe.core.MealSlot
 import io.github.arukoufx.vidalipe.core.MealType
+import io.github.arukoufx.vidalipe.core.PlanText
+import io.github.arukoufx.vidalipe.core.ShoppingText
 import io.github.arukoufx.vidalipe.core.WaterRules
 import io.github.arukoufx.vidalipe.reminders.Reminders
 import java.io.File
@@ -24,12 +27,12 @@ class Repository(private val context: Context, private val database: VidaDatabas
     fun stored(): Flow<Stored> = combine(
         combine(dao.profile(), dao.measurements(), dao.foodPreferences()) { p, m, f -> Stored(p, m, f) },
         combine(dao.workouts(), dao.photos()) { w, p -> w to p },
-        combine(dao.shoppingChecks(), dao.shoppingCustom()) { c, s -> c to s },
+        combine(dao.shoppingChecks(), dao.shoppingCustom(), dao.ownMeals()) { c, s, o -> Triple(c, s, o) },
         combine(dao.sleep(), dao.reminders()) { s, r -> s to r },
         combine(dao.water(), dao.swaps(), dao.exercisePlan()) { w, m, e -> Triple(w, m, e) },
-    ) { base, (workouts, photos), (checks, custom), (sleep, reminders), (water, swaps, exercise) ->
+    ) { base, (workouts, photos), (checks, custom, ownMeals), (sleep, reminders), (water, swaps, exercise) ->
         base.copy(
-            workouts = workouts, photos = photos, checks = checks, custom = custom,
+            workouts = workouts, photos = photos, checks = checks, custom = custom, ownMeals = ownMeals,
             sleep = sleep, reminders = reminders, water = water, swaps = swaps, exercise = exercise,
         )
     }
@@ -47,6 +50,19 @@ class Repository(private val context: Context, private val database: VidaDatabas
     suspend fun swapMeal(rotation: Int, day: Int, meal: MealType) = database.withTransaction {
         dao.deleteOldSwaps(rotation)
         dao.save(MealSwapEntity(rotation, day, meal, (dao.swapTimes(rotation, day, meal) ?: 0) + 1))
+    }
+
+    /** Reemplaza el plan propio y lo deja en uso. Vacío: vuelve al sugerido. */
+    suspend fun saveOwnPlan(meals: Map<MealSlot, String>) = database.withTransaction {
+        val written = meals.mapValues { it.value.trim().take(PlanText.MAX_MEAL_LENGTH) }.filterValues { it.isNotEmpty() }
+        dao.clearOwnMeals()
+        written.forEach { (slot, text) -> dao.save(OwnMealEntity(slot.day, slot.meal, text)) }
+        dao.profile().first()?.let { dao.save(it.copy(usesOwnPlan = written.isNotEmpty())) }
+    }
+
+    /** Agrega varios productos a la vez, sin repetir los que ya están. */
+    suspend fun addShopping(text: String) = database.withTransaction {
+        ShoppingText.items(text, dao.shoppingCustom().first().map { it.name }).forEach { dao.save(ShoppingCustomEntity(name = it)) }
     }
 
     /** Suma o resta agua anotada en el día. */
@@ -84,6 +100,7 @@ class Repository(private val context: Context, private val database: VidaDatabas
                 snapshot.workouts.forEach { dao.insert(it) }
                 snapshot.photos.forEach { dao.insert(it) }
                 snapshot.custom.forEach { dao.save(it) }
+                snapshot.ownMeals.forEach { dao.save(it) }
                 snapshot.sleep.forEach { dao.save(it) }
                 snapshot.exercise?.let { dao.save(it) }
                 snapshot.water.forEach { dao.save(it) }
@@ -118,6 +135,7 @@ class Repository(private val context: Context, private val database: VidaDatabas
         dao.clearPhotos()
         dao.clearChecks()
         dao.clearCustom()
+        dao.clearOwnMeals()
         dao.clearSleep()
         dao.clearReminders()
         dao.clearWater()
@@ -132,6 +150,7 @@ class Repository(private val context: Context, private val database: VidaDatabas
         workouts = dao.workouts().first(),
         photos = dao.photos().first(),
         custom = dao.shoppingCustom().first(),
+        ownMeals = dao.ownMeals().first(),
         sleep = dao.sleep().first(),
         reminders = dao.reminders().first(),
         water = dao.water().first(),

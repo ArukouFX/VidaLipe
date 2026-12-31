@@ -32,13 +32,13 @@ import io.github.arukoufx.vidalipe.core.BlockReason
 import io.github.arukoufx.vidalipe.core.Field
 import io.github.arukoufx.vidalipe.core.Goal
 import io.github.arukoufx.vidalipe.core.MealClock
+import io.github.arukoufx.vidalipe.core.MealSlot
 import io.github.arukoufx.vidalipe.core.MenuResult
 import io.github.arukoufx.vidalipe.core.Origin
 import io.github.arukoufx.vidalipe.core.Results
 import io.github.arukoufx.vidalipe.core.SleepRules
 import io.github.arukoufx.vidalipe.core.Source
 import io.github.arukoufx.vidalipe.core.WaterRules
-import io.github.arukoufx.vidalipe.core.WorkoutTracking
 import java.time.LocalDateTime
 import kotlin.math.roundToInt
 
@@ -110,6 +110,13 @@ private fun currentTime(): LocalDateTime {
 
 @Composable
 private fun NextMeal(state: AppState, now: LocalDateTime, open: (Screen) -> Unit) = Panel({ open(Screen.MENU) }) {
+    val type = MealClock.mealAt(now.hour * 60 + now.minute)
+    if (state.usesOwnPlan) {
+        CardTitle(type.icon(), stringResource(R.string.today_meal), tappable = true)
+        Text(stringResource(type.label()), style = MaterialTheme.typography.displaySmall)
+        Body(state.ownPlan[MealSlot(state.weekday, type)]?.lines()?.joinToString(", ") ?: stringResource(R.string.own_empty_meal))
+        return@Panel
+    }
     val menu = state.menu
     if (menu !is MenuResult.Ready) {
         CardTitle(R.drawable.ic_menu, stringResource(R.string.today_meal), tappable = true)
@@ -117,8 +124,8 @@ private fun NextMeal(state: AppState, now: LocalDateTime, open: (Screen) -> Unit
         Body(stringResource(text))
         return@Panel
     }
-    val day = menu.days[(state.today - WorkoutTracking.weekStart(state.today)).toInt()]
-    val meal = day.meals.first { it.type == MealClock.mealAt(now.hour * 60 + now.minute) }
+    val day = menu.days[state.weekday]
+    val meal = day.meals.first { it.type == type }
     CardTitle(meal.type.icon(), stringResource(R.string.today_meal), tappable = true)
     Text(stringResource(meal.type.label()), style = MaterialTheme.typography.displaySmall)
     Body(meal.portions.map { stringResource(it.food.label()) }.joinToString(", "))

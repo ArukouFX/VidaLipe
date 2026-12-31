@@ -7,14 +7,13 @@ import io.github.arukoufx.vidalipe.core.Food
 import io.github.arukoufx.vidalipe.core.Goal
 import io.github.arukoufx.vidalipe.core.Intensity
 import io.github.arukoufx.vidalipe.core.MINUTES_PER_DAY
+import io.github.arukoufx.vidalipe.core.MealType
+import io.github.arukoufx.vidalipe.core.PlanText
 import io.github.arukoufx.vidalipe.core.Restriction
 import io.github.arukoufx.vidalipe.core.Sex
 import io.github.arukoufx.vidalipe.core.SleepRules
 import io.github.arukoufx.vidalipe.core.WaterRules
 import io.github.arukoufx.vidalipe.core.WorkoutType
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -22,6 +21,9 @@ import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 
 data class Snapshot(
     val profile: ProfileEntity?,
@@ -34,6 +36,7 @@ data class Snapshot(
     val reminders: ReminderEntity? = null,
     val water: List<WaterEntity> = emptyList(),
     val exercise: ExercisePlanEntity? = null,
+    val ownMeals: List<OwnMealEntity> = emptyList(),
 )
 
 class InvalidBackupException(cause: Throwable? = null) : IOException("Copia no válida", cause)
@@ -119,6 +122,7 @@ object Backup {
                 put("restricciones", JSONArray(p.restrictions.map(Enum<*>::name)))
                 put("objetivo", p.goal.name)
                 put("menu", p.menuOffset)
+                put("usaPlanPropio", p.usesOwnPlan)
             })
         }
         put("mediciones", s.measurements.toArray { m ->
@@ -139,6 +143,7 @@ object Backup {
             put("dia", it.epochDay); put("tipo", it.type.name); put("minutos", it.minutes); put("intensidad", it.intensity.name)
         })
         put("fotos", s.photos.toArray { put("dia", it.epochDay); put("archivo", it.fileName) })
+        put("planPropio", s.ownMeals.toArray { put("dia", it.day); put("comida", it.meal.name); put("texto", it.text) })
         put("comprasPropias", s.custom.toArray { put("nombre", it.name); put("comprado", it.checked) })
         put("sueno", s.sleep.toArray { put("dia", it.wakeDay); put("durmio", it.asleep); put("desperto", it.awake) })
         s.exercise?.let { e ->
@@ -175,6 +180,7 @@ object Backup {
                     restrictions = p.getJSONArray("restricciones").names().map(Restriction::valueOf).toSet(),
                     goal = Goal.valueOf(p.getString("objetivo")),
                     menuOffset = p.getInt("menu"),
+                    usesOwnPlan = p.optBoolean("usaPlanPropio", false),
                 )
             },
             measurements = json.getJSONArray("mediciones").objects().map {
@@ -205,6 +211,14 @@ object Backup {
             },
             photos = json.getJSONArray("fotos").objects().map {
                 PhotoEntity(epochDay = it.day("dia"), fileName = it.getString("archivo"))
+            },
+            // Las copias anteriores a la 0.5.0 no tienen plan propio.
+            ownMeals = json.optJSONArray("planPropio")?.objects().orEmpty().map {
+                OwnMealEntity(
+                    day = it.getInt("dia").also { day -> require(day in 0..6) },
+                    meal = MealType.valueOf(it.getString("comida")),
+                    text = it.getString("texto").take(PlanText.MAX_MEAL_LENGTH),
+                )
             },
             custom = json.getJSONArray("comprasPropias").objects().map {
                 ShoppingCustomEntity(name = it.getString("nombre").take(60), checked = it.getBoolean("comprado"))

@@ -244,6 +244,15 @@ class ScreensTest {
         tap("Comidas")
         wait("Desayuno")
         shot("32-letra-grande-menu")
+        tap("Cargar mi plan de comida")
+        type("Texto del plan", "Desayuno: avena")
+        tap("Ordenar por día y comida")
+        shot("34-letra-grande-mi-plan")
+        tap("Guardar y usar mi plan")
+        wait("Sugerido")
+        shot("35-letra-grande-plan-guardado")
+        tap("Compras")
+        shot("36-letra-grande-compras")
     }
 
     @Test fun `lee la pagina sin los botones de navegacion`() {
@@ -299,6 +308,33 @@ class ScreensTest {
         wait("35,6\u00A0litros")
         rule.onNodeWithText("35,6\u00A0litros").performScrollTo()
         shot("08e-resultado-agua")
+    }
+
+    @Test fun `una persona con dieta indicada carga su plan y sus compras`() {
+        enter()
+        tap("Enfermedad renal")
+        tap("Guardar")
+        tap("Comidas")
+        wait("Consulta con un profesional")
+        tap("Cargar mi plan de comida")
+        type("Texto del plan", "Plan de ejemplo\nDesayuno: avena y fruta\nAlmuerzo: pollo, arroz\nCena: sopa")
+        tap("Ordenar por día y comida")
+        wait("Plan de ejemplo")
+        shot("60-plan-propio-cargar")
+        tap("Guardar y usar mi plan")
+        tap("Cerrar")
+        wait("avena y fruta")
+        shot("61-plan-propio")
+        tap("Compras")
+        tap("Traer lo escrito en mi plan")
+        tap("Agregar a la lista")
+        wait("4 comprados")
+        tap("pollo")
+        wait("1 de 4 comprados")
+        shot("62-mis-compras")
+        tap("Hoy")
+        wait("Próxima comida")
+        shot("63-hoy-plan-propio")
     }
 
     /** Un martes, con caminata y fuerza, para que la prueba no dependa del día en que se ejecuta. */

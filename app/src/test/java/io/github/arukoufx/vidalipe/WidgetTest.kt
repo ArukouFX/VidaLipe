@@ -9,21 +9,23 @@ import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import io.github.arukoufx.vidalipe.core.Condition
 import io.github.arukoufx.vidalipe.core.Intensity
+import io.github.arukoufx.vidalipe.core.MealType
 import io.github.arukoufx.vidalipe.core.Sex
 import io.github.arukoufx.vidalipe.core.WorkoutType
 import io.github.arukoufx.vidalipe.data.MeasurementEntity
+import io.github.arukoufx.vidalipe.data.OwnMealEntity
 import io.github.arukoufx.vidalipe.data.ProfileEntity
 import io.github.arukoufx.vidalipe.data.ReminderEntity
 import io.github.arukoufx.vidalipe.data.WorkoutEntity
 import io.github.arukoufx.vidalipe.widget.TodayWidget
+import java.io.File
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.io.File
-import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "es-w360dp-h800dp-xhdpi")
@@ -40,6 +42,14 @@ class WidgetTest {
         ),
         reminders = ReminderEntity(waterEnabled = true),
     )
+
+    @Test fun `con un plan propio muestra lo que se escribio`() {
+        val own = stored.copy(
+            profile = profile.copy(usesOwnPlan = true),
+            ownMeals = listOf(OwnMealEntity(day.dayOfWeek.value - 1, MealType.LUNCH, "Guiso de lentejas\nFruta")),
+        )
+        assertTrue("Guiso de lentejas, Fruta" in texts(own, "64-widget-plan-propio"))
+    }
 
     private fun texts(stored: Stored, name: String, soft: Boolean = false): List<String> {
         val state = AppState.from(stored, day.toEpochDay())

@@ -22,8 +22,8 @@ android {
         applicationId = "io.github.arukoufx.vidalipe"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.4.1"
+        versionCode = 6
+        versionName = "0.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // El Galaxy A12 usa Android de 32 bits en varias versiones: se incluyen las dos arquitecturas.
         ndk {

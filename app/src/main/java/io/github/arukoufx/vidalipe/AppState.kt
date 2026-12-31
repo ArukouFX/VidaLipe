@@ -23,6 +23,7 @@ import io.github.arukoufx.vidalipe.data.ExercisePlanEntity
 import io.github.arukoufx.vidalipe.data.FoodPreferenceEntity
 import io.github.arukoufx.vidalipe.data.MealSwapEntity
 import io.github.arukoufx.vidalipe.data.MeasurementEntity
+import io.github.arukoufx.vidalipe.data.OwnMealEntity
 import io.github.arukoufx.vidalipe.data.PhotoEntity
 import io.github.arukoufx.vidalipe.data.ProfileEntity
 import io.github.arukoufx.vidalipe.data.ReminderEntity
@@ -45,6 +46,7 @@ data class Stored(
     val water: List<WaterEntity> = emptyList(),
     val swaps: List<MealSwapEntity> = emptyList(),
     val exercise: ExercisePlanEntity? = null,
+    val ownMeals: List<OwnMealEntity> = emptyList(),
 )
 
 /** Todo lo que muestran las pantallas. Se calcula fuera del hilo principal. */
@@ -59,6 +61,7 @@ data class AppState(
     val preferences: FoodPreferences,
     val rotation: Int,
     val menu: MenuResult?,
+    val usesOwnPlan: Boolean,
     val shopping: List<ShoppingItem>,
     val checked: Set<Food>,
 ) {
@@ -89,6 +92,7 @@ data class AppState(
             val rotation = (WorkoutTracking.weekStart(today) / 7).toInt() + (profile?.menuOffset ?: 0)
             val swaps = stored.swaps.filter { it.rotation == rotation }.associate { MealSlot(it.day, it.meal) to it.times }
             val menu = (results as? Results.Ready)?.let { MenuPlanner.plan(it.target, preferences, rotation, swaps) }
+            val usesOwnPlan = profile?.usesOwnPlan == true && stored.ownMeals.isNotEmpty()
             return AppState(
                 stored = stored,
                 today = today,
@@ -100,11 +104,19 @@ data class AppState(
                 preferences = preferences,
                 rotation = rotation,
                 menu = menu,
-                shopping = (menu as? MenuResult.Ready)?.let { ShoppingList.from(it.days, preferences) }.orEmpty(),
+                usesOwnPlan = usesOwnPlan,
+                // Con un plan propio, la lista es la que escribe la persona: la app no adivina qué comprar.
+                shopping = (menu as? MenuResult.Ready)?.takeUnless { usesOwnPlan }?.let { ShoppingList.from(it.days, preferences) }.orEmpty(),
                 checked = stored.checks.filter { it.rotation == rotation }.map { it.food }.toSet(),
             )
         }
     }
+
+    /** Plan propio por día y comida, esté o no en uso. */
+    val ownPlan: Map<MealSlot, String> by lazy { stored.ownMeals.associate { MealSlot(it.day, it.meal) to it.text } }
+
+    /** Día de la semana de hoy: 0 es lunes. */
+    val weekday: Int get() = (today - WorkoutTracking.weekStart(today)).toInt()
 
     /** Agua anotada hoy, en ml. */
     val waterToday: Int get() = stored.water.firstOrNull { it.epochDay == today }?.ml ?: 0

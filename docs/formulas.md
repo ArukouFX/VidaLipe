@@ -89,6 +89,12 @@ Sigue los bloqueos anteriores. Antes de mostrarlo pregunta por seis situaciones,
 
 `tools/generate_food_catalog.py` genera la tabla de alimentos a partir de los archivos oficiales de USDA SR28.
 
+## Plan de comida propio
+
+- Se puede escribir por día o pegar entero. La app solo reconoce títulos de días y comidas; no cambia, completa ni evalúa el contenido.
+- Está disponible también cuando la app no calcula menús, para quien ya tiene un plan de su profesional.
+- Mientras está en uso no se muestran energía, proteínas ni una lista de compras calculada.
+
 ## Preparación
 
 Cada alimento tiene un paso fijo. Solo se nombran los alimentos de esa comida.

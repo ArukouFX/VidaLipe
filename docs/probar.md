@@ -81,6 +81,11 @@ Copia `app/build/outputs/apk/prueba/app-prueba.apk` al teléfono, ábrelo y acep
 - [ ] «Cómo prepararla» muestra pasos solo con los alimentos de esa comida.
 - [ ] «Cambiar esta comida» cambia una sola y conserva lo marcado en la lista.
 
+**Plan y compras propios**
+- [ ] Al pegar un plan con días y comidas, cada texto queda en su lugar.
+- [ ] «Mi plan» y «Sugerido» cambian lo que se ve en «Comidas», «Hoy», «Compras» y el widget.
+- [ ] Al pegar una lista, cada producto queda en un renglón.
+
 **Resumen y voz**
 - [ ] «Resumen en PDF» se guarda, se comparte y se lee bien.
 - [ ] «Escuchar» lee la pantalla en español y se detiene al tocarlo otra vez.

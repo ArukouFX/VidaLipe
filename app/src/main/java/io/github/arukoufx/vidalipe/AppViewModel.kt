@@ -11,6 +11,7 @@ import io.github.arukoufx.vidalipe.core.Candidate
 import io.github.arukoufx.vidalipe.core.Field
 import io.github.arukoufx.vidalipe.core.Food
 import io.github.arukoufx.vidalipe.core.Intensity
+import io.github.arukoufx.vidalipe.core.MealSlot
 import io.github.arukoufx.vidalipe.core.MealType
 import io.github.arukoufx.vidalipe.core.Session
 import io.github.arukoufx.vidalipe.core.SessionType
@@ -131,6 +132,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveCustom(item: ShoppingCustomEntity) = run { dao.save(item) }
+    fun addShopping(text: String) = run { repository.addShopping(text) }
+    fun deleteCheckedCustom() = run { dao.deleteCheckedCustom() }
+    fun saveOwnPlan(meals: Map<MealSlot, String>) =
+        run(if (meals.isEmpty()) R.string.own_deleted else R.string.own_saved) { repository.saveOwnPlan(meals) }
     fun deleteCustom(id: Long) = run { dao.deleteCustom(id) }
     fun addWorkout(value: WorkoutEntity) = run(R.string.notice_saved) { dao.insert(value) }
     fun deleteWorkout(id: Long) = run { dao.deleteWorkout(id) }

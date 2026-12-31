@@ -11,6 +11,7 @@ import io.github.arukoufx.vidalipe.core.Condition
 import io.github.arukoufx.vidalipe.core.Field
 import io.github.arukoufx.vidalipe.core.Food
 import io.github.arukoufx.vidalipe.core.Intensity
+import io.github.arukoufx.vidalipe.core.MealSlot
 import io.github.arukoufx.vidalipe.core.MealType
 import io.github.arukoufx.vidalipe.core.MenuResult
 import io.github.arukoufx.vidalipe.core.Restriction
@@ -29,6 +30,10 @@ import io.github.arukoufx.vidalipe.data.SleepEntity
 import io.github.arukoufx.vidalipe.data.VidaDatabase
 import io.github.arukoufx.vidalipe.data.WorkoutEntity
 import io.github.arukoufx.vidalipe.reminders.Reminders
+import java.io.File
+import java.time.LocalDateTime
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -42,10 +47,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlarmManager
-import java.io.File
-import java.time.LocalDateTime
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 /** Todos los datos son inventados. */
 @RunWith(RobolectricTestRunner::class)
@@ -70,6 +71,7 @@ class StorageTest {
         repository.setPreference(Food.PORK, false)
         dao.insert(WorkoutEntity(epochDay = 20_001, type = WorkoutType.WALK, minutes = 30, intensity = Intensity.MODERATE))
         dao.save(ShoppingCustomEntity(name = "Jabón"))
+        repository.saveOwnPlan(mapOf(MealSlot(0, MealType.LUNCH) to "Guiso de lentejas\nFruta"))
         dao.save(SleepEntity(20_001, 23 * 60, 7 * 60))
         repository.saveReminders(ReminderEntity(waterEnabled = true, waterDailyMl = 1600, sleepReminderMinute = 540, asleepFrom = 30, asleepUntil = 510))
         dao.save(ExercisePlanEntity(cleared = true, seated = true, startDay = 20_000))
@@ -87,6 +89,7 @@ class StorageTest {
         dao.workouts().first().map { it.copy(id = 0) },
         dao.shoppingCustom().first().map { it.copy(id = 0) },
         dao.sleep().first(),
+        dao.ownMeals().first(),
         dao.water().first(),
         dao.exercisePlan().first(),
         dao.reminders().first(),
@@ -172,6 +175,23 @@ class StorageTest {
         assertTrue(lunch(before).portions.map { it.food } != lunch(after).portions.map { it.food })
         repository.swapMeal(before.rotation + 1, 0, MealType.LUNCH)
         assertEquals("un menú nuevo olvida los cambios anteriores", 1, dao.swaps().first().size)
+    }
+
+    @Test fun `el plan propio reemplaza al sugerido sin perderlo`() = runBlocking {
+        dao.save(profile)
+        dao.insert(MeasurementEntity(epochDay = 20_000, weightKg = 70.0))
+        repository.addShopping("Pan\nLeche, pan")
+        repository.saveOwnPlan(mapOf(MealSlot(0, MealType.LUNCH) to " Guiso ", MealSlot(1, MealType.LUNCH) to " "))
+        val own = AppState.from(repository.stored().first(), 20_001)
+        assertTrue(own.usesOwnPlan)
+        assertEquals(mapOf(MealSlot(0, MealType.LUNCH) to "Guiso"), own.ownPlan)
+        assertTrue(own.shopping.isEmpty())
+        assertEquals(listOf("Pan", "Leche"), own.stored.custom.map { it.name })
+        dao.save(profile)
+        val suggested = AppState.from(repository.stored().first(), 20_001)
+        assertTrue(!suggested.usesOwnPlan && suggested.shopping.isNotEmpty() && suggested.ownPlan.isNotEmpty())
+        repository.saveOwnPlan(emptyMap())
+        assertTrue(AppState.from(repository.stored().first(), 20_001).ownPlan.isEmpty())
     }
 
     @Test fun `una condicion de seguridad deja sin menu ni compras`() {

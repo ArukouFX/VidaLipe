@@ -44,6 +44,8 @@ data class ProfileEntity(
     val restrictions: Set<Restriction> = emptySet(),
     val goal: Goal = Goal.MAINTAIN,
     val menuOffset: Int = 0,
+    /** `true`: la app muestra el plan escrito por la persona en lugar del sugerido. */
+    @ColumnInfo(defaultValue = "0") val usesOwnPlan: Boolean = false,
 )
 
 @Entity(tableName = "measurement")
@@ -125,6 +127,10 @@ data class WaterEntity(@PrimaryKey val epochDay: Long, val ml: Int)
 @Entity(tableName = "meal_swap", primaryKeys = ["rotation", "day", "meal"])
 data class MealSwapEntity(val rotation: Int, val day: Int, val meal: MealType, val times: Int)
 
+/** Una comida del plan propio, tal como se escribió. [day]: de 0, lunes, a 6. */
+@Entity(tableName = "own_meal", primaryKeys = ["day", "meal"])
+data class OwnMealEntity(val day: Int, val meal: MealType, val text: String)
+
 /** Opciones del plan de ejercicio. Guarda si puede haber plan, no qué respuesta de salud lo impidió. */
 @Entity(tableName = "exercise_plan")
 data class ExercisePlanEntity(
@@ -171,6 +177,10 @@ interface VidaDao {
     suspend fun swapTimes(rotation: Int, day: Int, meal: MealType): Int?
     @Query("DELETE FROM exercise_plan") suspend fun clearExercisePlan()
 
+    @Query("SELECT * FROM own_meal") fun ownMeals(): Flow<List<OwnMealEntity>>
+    @Query("DELETE FROM own_meal") suspend fun clearOwnMeals()
+    @Upsert suspend fun save(meal: OwnMealEntity)
+    @Query("DELETE FROM shopping_custom WHERE checked = 1") suspend fun deleteCheckedCustom()
     @Upsert suspend fun save(plan: ExercisePlanEntity)
     @Upsert suspend fun save(water: WaterEntity)
     @Upsert suspend fun save(swap: MealSwapEntity)
@@ -213,9 +223,9 @@ interface VidaDao {
         ProfileEntity::class, MeasurementEntity::class, FoodPreferenceEntity::class, WorkoutEntity::class,
         PhotoEntity::class, ShoppingCheckEntity::class, ShoppingCustomEntity::class,
         ReminderEntity::class, SleepEntity::class, WaterEntity::class, MealSwapEntity::class,
-        ExercisePlanEntity::class,
+        ExercisePlanEntity::class, OwnMealEntity::class,
     ],
-    version = 3,
+    version = 4,
 )
 @TypeConverters(Converters::class)
 abstract class VidaDatabase : RoomDatabase() {
@@ -223,7 +233,16 @@ abstract class VidaDatabase : RoomDatabase() {
 
     companion object {
         fun open(context: Context): VidaDatabase =
-            Room.databaseBuilder(context, VidaDatabase::class.java, "vidalipe.db").addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+            Room.databaseBuilder(context, VidaDatabase::class.java, "vidalipe.db")
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
+
+        /** De la 0.4.x a la 0.5.0: agrega el plan de comida propio. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `own_meal` (`day` INTEGER NOT NULL, `meal` TEXT NOT NULL, `text` TEXT NOT NULL, PRIMARY KEY(`day`, `meal`))")
+                db.execSQL("ALTER TABLE `profile` ADD COLUMN `usesOwnPlan` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
 
         /** De la 0.3.0 a la 0.4.0: agrega el plan de ejercicio, otros datos del informe y las horas de sueño. */
         val MIGRATION_2_3 = object : Migration(2, 3) {

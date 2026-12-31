@@ -15,20 +15,20 @@ import io.github.arukoufx.vidalipe.AppState
 import io.github.arukoufx.vidalipe.R
 import io.github.arukoufx.vidalipe.VidaApp
 import io.github.arukoufx.vidalipe.core.MealClock
+import io.github.arukoufx.vidalipe.core.MealSlot
 import io.github.arukoufx.vidalipe.core.MenuResult
 import io.github.arukoufx.vidalipe.core.WaterRules
-import io.github.arukoufx.vidalipe.core.WorkoutTracking
 import io.github.arukoufx.vidalipe.reminders.Reminders
 import io.github.arukoufx.vidalipe.ui.Palette
 import io.github.arukoufx.vidalipe.ui.icon
 import io.github.arukoufx.vidalipe.ui.label
 import io.github.arukoufx.vidalipe.ui.timeText
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
-import java.time.ZoneId
 
 /**
  * Resumen del día en la pantalla de inicio: comida, agua y ejercicio.
@@ -88,16 +88,19 @@ class TodayWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget, Reminders.openApp(context))
 
             // Sin menú no se dice el motivo, porque puede ser una condición de salud.
-            val meals = (state.menu as? MenuResult.Ready)?.days
-                ?.get((state.today - WorkoutTracking.weekStart(state.today)).toInt())?.meals.orEmpty()
-            val meal = meals.firstOrNull { it.type == MealClock.mealAt(now.hour * 60 + now.minute) }
-            views.setViewVisibility(R.id.meal_row, if (meal == null) View.GONE else View.VISIBLE)
+            val type = MealClock.mealAt(now.hour * 60 + now.minute)
+            val own = state.ownPlan[MealSlot(state.weekday, type)].takeIf { state.usesOwnPlan }
+            val meals = (state.menu as? MenuResult.Ready)?.takeUnless { state.usesOwnPlan }?.days
+                ?.get(state.weekday)?.meals.orEmpty()
+            val meal = meals.firstOrNull { it.type == type }
+            views.setViewVisibility(R.id.meal_row, if (meal == null && own == null) View.GONE else View.VISIBLE)
             if (meal != null) {
                 views.row(
                     MEAL, soft, meal.type.icon(), context.getString(meal.type.label()),
                     meal.portions.take(2).joinToString(", ") { context.getString(it.food.label()) },
                 )
             }
+            if (own != null) views.row(MEAL, soft, type.icon(), context.getString(type.label()), own.lines().joinToString(", "))
             views.row(
                 WATER, soft, R.drawable.ic_water, context.getString(R.string.today_water),
                 nextWater(state, now)?.let {

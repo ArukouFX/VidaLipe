@@ -5,15 +5,15 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,19 +34,38 @@ import io.github.arukoufx.vidalipe.core.DayMenu
 import io.github.arukoufx.vidalipe.core.Food
 import io.github.arukoufx.vidalipe.core.FoodRole
 import io.github.arukoufx.vidalipe.core.Meal
+import io.github.arukoufx.vidalipe.core.MealSlot
+import io.github.arukoufx.vidalipe.core.MealType
 import io.github.arukoufx.vidalipe.core.MenuResult
 import io.github.arukoufx.vidalipe.core.Origin
 import io.github.arukoufx.vidalipe.core.RecipeStep
 import io.github.arukoufx.vidalipe.core.Recipes
 import io.github.arukoufx.vidalipe.core.Results
 import io.github.arukoufx.vidalipe.core.ShoppingItem
+import io.github.arukoufx.vidalipe.core.ShoppingText
 import io.github.arukoufx.vidalipe.core.Source
 import io.github.arukoufx.vidalipe.core.WorkoutTracking
-import io.github.arukoufx.vidalipe.data.ShoppingCustomEntity
 
 @Composable
 fun MenuScreen(state: AppState, viewModel: AppViewModel, open: (Screen) -> Unit, onBack: () -> Unit) =
     Page(stringResource(R.string.menu_title), onBack, R.drawable.ic_menu) {
+        if (state.ownPlan.isEmpty()) {
+            NavRow(stringResource(R.string.own_load), stringResource(R.string.own_load_detail), R.drawable.ic_report) { open(Screen.OWN_PLAN) }
+        } else {
+            Row(Modifier.selectableGroup(), Arrangement.spacedBy(8.dp)) {
+                SegmentButton(stringResource(R.string.own_mine), state.usesOwnPlan, Modifier.weight(1f)) {
+                    viewModel.updateProfile { copy(usesOwnPlan = true) }
+                }
+                SegmentButton(stringResource(R.string.own_suggested), !state.usesOwnPlan, Modifier.weight(1f)) {
+                    viewModel.updateProfile { copy(usesOwnPlan = false) }
+                }
+            }
+        }
+        if (state.usesOwnPlan) {
+            OwnDays(state)
+            MainButton(stringResource(R.string.own_edit), icon = R.drawable.ic_report) { open(Screen.OWN_PLAN) }
+            return@Page
+        }
         (state.results as? Results.Blocked)?.let {
             BlockedPanel(it.reasons)
             return@Page
@@ -71,21 +90,36 @@ fun MenuScreen(state: AppState, viewModel: AppViewModel, open: (Screen) -> Unit,
         }
     }
 
+/** El plan propio se muestra como se escribió, sin cantidades ni energía calculadas. */
 @Composable
-private fun DayPager(state: AppState, viewModel: AppViewModel, days: List<DayMenu>) {
-    val monday = WorkoutTracking.weekStart(state.today)
-    val todayIndex = (state.today - monday).toInt()
-    var index by rememberSaveable { mutableIntStateOf(todayIndex) }
-    val day = days[index]
-    val name = weekdayText(monday + index)
-    SectionTitle(if (index == todayIndex) stringResource(R.string.menu_today, name) else name, R.drawable.ic_calendar)
+private fun OwnDays(state: AppState) {
+    var index by rememberSaveable { mutableIntStateOf(state.weekday) }
+    DayTitle(state, index)
+    DayButtons(index, 7) { index = it }
+    MealType.entries.forEach { meal ->
+        val text = state.ownPlan[MealSlot(index, meal)]
+        Panel {
+            CardTitle(meal.icon(), stringResource(meal.label()), if (text == null) null else Origin.NOTED)
+            Body(text ?: stringResource(R.string.own_empty_meal))
+        }
+    }
+}
+
+@Composable
+fun DayTitle(state: AppState, index: Int) {
+    val name = weekdayText(WorkoutTracking.weekStart(state.today) + index)
+    SectionTitle(if (index == state.weekday) stringResource(R.string.menu_today, name) else name, R.drawable.ic_calendar)
+}
+
+@Composable
+fun DayButtons(index: Int, count: Int, onChange: (Int) -> Unit) {
     @Composable
     fun Previous(modifier: Modifier) =
-        OtherButton(stringResource(R.string.menu_previous), index > 0, R.drawable.ic_previous, modifier) { index-- }
+        OtherButton(stringResource(R.string.menu_previous), index > 0, R.drawable.ic_previous, modifier) { onChange(index - 1) }
 
     @Composable
     fun Next(modifier: Modifier) =
-        OtherButton(stringResource(R.string.menu_next), index < days.lastIndex, R.drawable.ic_next, modifier) { index++ }
+        OtherButton(stringResource(R.string.menu_next), index < count - 1, R.drawable.ic_next, modifier) { onChange(index + 1) }
     // Con letra muy grande, uno debajo del otro para no cortar palabras.
     if (LocalDensity.current.fontScale > 1.15f) {
         Previous(Modifier)
@@ -96,6 +130,14 @@ private fun DayPager(state: AppState, viewModel: AppViewModel, days: List<DayMen
             Next(Modifier.weight(1f))
         }
     }
+}
+
+@Composable
+private fun DayPager(state: AppState, viewModel: AppViewModel, days: List<DayMenu>) {
+    var index by rememberSaveable { mutableIntStateOf(state.weekday) }
+    val day = days[index]
+    DayTitle(state, index)
+    DayButtons(index, days.size) { index = it }
     day.meals.forEach { meal ->
         Panel {
             CardTitle(meal.type.icon(), stringResource(meal.type.label()))
@@ -211,18 +253,39 @@ private fun PreferenceChip(text: String, @DrawableRes icon: Int, selected: Boole
 
 @Composable
 fun ShoppingScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit) {
-    var newItem by rememberSaveable { mutableStateOf("") }
+    var newItems by rememberSaveable { mutableStateOf("") }
     val custom = state.stored.custom
-    ListPage(stringResource(R.string.shopping_title), onBack, R.drawable.ic_shopping) {
-        if (state.shopping.isEmpty()) {
-            item { Body(stringResource(R.string.shopping_no_menu)) }
-        } else {
-            item {
-                Body(stringResource(R.string.shopping_intro))
-                val done = state.shopping.count { it.food in state.checked } + custom.count { it.checked }
-                Note(stringResource(R.string.shopping_done, done, state.shopping.size + custom.size))
+    val add: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionTitle(stringResource(R.string.shopping_add), R.drawable.ic_add)
+            LongTextField(stringResource(R.string.shopping_add_label), newItems, stringResource(R.string.shopping_add_help), 3) { newItems = it.take(5000) }
+            if (state.usesOwnPlan) {
+                OtherButton(stringResource(R.string.shopping_from_plan), icon = R.drawable.ic_menu) {
+                    // Solo llena el cuadro: la persona corrige antes de agregar.
+                    val plan = state.stored.ownMeals.sortedBy { it.day * 10 + it.meal.ordinal }.joinToString("\n") { it.text }
+                    newItems = ShoppingText.items(newItems + "\n" + plan, custom.map { it.name }).joinToString("\n")
+                }
+            }
+            MainButton(stringResource(R.string.shopping_add_button), enabled = newItems.isNotBlank()) {
+                viewModel.addShopping(newItems)
+                newItems = ""
             }
         }
+    }
+    ListPage(stringResource(R.string.shopping_title), onBack, R.drawable.ic_shopping) {
+        item {
+            val intro = when {
+                state.usesOwnPlan -> R.string.shopping_own
+                state.shopping.isEmpty() -> R.string.shopping_no_menu
+                else -> R.string.shopping_intro
+            }
+            Body(stringResource(intro))
+            val total = state.shopping.size + custom.size
+            val done = state.shopping.count { it.food in state.checked } + custom.count { it.checked }
+            if (total > 0) Note(stringResource(R.string.shopping_done, done, total))
+        }
+        // Sin lista sugerida, lo primero es cargar la propia.
+        if (state.shopping.isEmpty()) item(key = "add") { add() }
         // Agrupada como en la tienda. El motivo de cada grupo va una sola vez, arriba.
         state.shopping.groupBy { it.food.role }.forEach { (role, products) ->
             item(key = role.name, contentType = "group") {
@@ -241,30 +304,26 @@ fun ShoppingScreen(state: AppState, viewModel: AppViewModel, onBack: () -> Unit)
                 }
             }
         }
-        if (custom.isNotEmpty()) item { SectionTitle(stringResource(R.string.shopping_custom)) }
+        if (custom.isNotEmpty()) item { SectionTitle(stringResource(R.string.shopping_custom), R.drawable.ic_shopping) }
         items(custom, key = { it.id }, contentType = { "custom" }) { item ->
             Panel {
-                CheckRow(item.name, checked = item.checked) { viewModel.saveCustom(item.copy(checked = it)) }
-                OtherButton(stringResource(R.string.shopping_remove, item.name)) { viewModel.deleteCustom(item.id) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        CheckRow(item.name, checked = item.checked, crossed = true) { viewModel.saveCustom(item.copy(checked = it)) }
+                    }
+                    IconButton({ viewModel.deleteCustom(item.id) }, Modifier.size(56.dp)) {
+                        Icon(
+                            painterResource(R.drawable.ic_delete), stringResource(R.string.shopping_remove, item.name),
+                            Modifier.size(26.dp), MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
             }
         }
-        item {
-            SectionTitle(stringResource(R.string.shopping_add), R.drawable.ic_add)
-            OutlinedTextField(
-                value = newItem,
-                onValueChange = { newItem = it.take(60) },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.shopping_add_label)) },
-                textStyle = MaterialTheme.typography.bodyLarge,
-                singleLine = true,
-            )
+        if (custom.any { it.checked }) {
+            item { OtherButton(stringResource(R.string.shopping_clear), icon = R.drawable.ic_delete) { viewModel.deleteCheckedCustom() } }
         }
-        item {
-            OtherButton(stringResource(R.string.shopping_add_button), enabled = newItem.isNotBlank()) {
-                viewModel.saveCustom(ShoppingCustomEntity(name = newItem.trim()))
-                newItem = ""
-            }
-        }
+        if (state.shopping.isNotEmpty()) item(key = "add") { add() }
     }
 }
 
