@@ -56,6 +56,14 @@ class OwnPlanTest {
         assertEquals("Cena liviana con sopa", PlanText.parse("Cena\nCena liviana con sopa").meals[slot(0, MealType.DINNER)])
     }
 
+    @Test fun `la cantidad queda junto a su producto`() {
+        assertEquals(
+            listOf("Harina, 1,5 kg", "Tomates, 8", "Jugo, 2,5 L", "Café, 3 paquetes"),
+            ShoppingText.items("Harina, 1,5 kg\nTomates, 8\nJugo, 2,5 L\nCafé, 3 paquetes"),
+        )
+        assertEquals(listOf("Harina, 1 kg", "2 limones", "sal"), ShoppingText.items("Harina, 1 kg, 2 limones, sal"))
+    }
+
     @Test fun `separa las compras y no repite`() {
         assertEquals(
             listOf("Leche", "1,5 kg de papas", "Pan", "Arroz"),

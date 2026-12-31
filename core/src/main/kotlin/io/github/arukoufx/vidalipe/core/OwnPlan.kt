@@ -114,11 +114,18 @@ object ShoppingText {
     const val MAX_NAME_LENGTH = 60
     const val MAX_ITEMS = 200
 
+    private const val UNITS = "kg|kilos?|gr?|gramos?|l|lts?|litros?|ml|cc|cm3|unidad(?:es)?|u|docenas?|medidas?|paquetes?|latas?|botellas?|bolsas?|frascos?|cajas?"
+
+    /** Una cantidad sola, como «1,5 kg» o «6», hasta el próximo separador. */
+    private const val AMOUNT = """[ \t]*\d+(?:[.,]\d+)?[ \t]*(?:$UNITS)?\.?[ \t]*(?=[,;\n]|$)"""
+
+    /** La coma no separa los decimales («1,5 kg») ni la cantidad de su producto («Harina, 1 kg»). */
+    private val separator = Regex("""[\n;]|(?<!\d),(?!$AMOUNT)|,(?!\d)(?!$AMOUNT)""", RegexOption.IGNORE_CASE)
+
     /** Un producto por renglón, o separados por coma o punto y coma. No repite los que ya están en [existing]. */
     fun items(text: String, existing: List<String> = emptyList()): List<String> {
         val seen = existing.map(::key).toMutableSet()
-        // «1,5 kg» no se corta: la coma separa productos solo si no está entre dos números.
-        return text.split(Regex("""[\n;]|(?<!\d),|,(?!\d)"""))
+        return text.split(separator)
             .map { it.replace(Regex("""^\s*(?:[-•*·–]|\[[ xX]?]|\d{1,2}[.)]\s)\s*"""), "").trim().take(MAX_NAME_LENGTH) }
             .filter { it.any(Char::isLetter) && seen.add(key(it)) }
             .take(MAX_ITEMS)

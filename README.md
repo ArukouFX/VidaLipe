@@ -2,7 +2,7 @@
 
 Aplicación Android gratuita que funciona como asistente para mejorar la calidad de vida. A partir del peso, la altura, la edad y el sexo de la persona y, si existe, un informe de composición corporal, explica los resultados en lenguaje simple y ayuda a organizar la alimentación, las compras y el ejercicio.
 
-**Estado:** versión 0.5.0 en prueba. Todavía no hay una versión publicada para instalar.
+**Estado:** versión 0.5.1 en prueba. Todavía no hay una versión publicada para instalar.
 
 ## Principios
 
