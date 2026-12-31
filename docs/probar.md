@@ -10,7 +10,10 @@ Necesitas JDK 17 o posterior y el SDK de Android (lo instala Android Studio).
 ./gradlew :core:test                 # fórmulas, seguridad, menús, agua, sueño y lector de informes
 ./gradlew :app:testDebugUnitTest     # permisos, copias, alarmas, contraste y recorrido por las pantallas
 ./gradlew :app:lintDebug             # revisión del código de Android
+./gradlew :app:connectedDebugAndroidTest  # lectura de un informe ficticio; necesita un teléfono conectado
 ```
+
+En un emulador de PC, agrega `-Pemulador` a los comandos de `:app`.
 
 El recorrido guarda imágenes de cada pantalla, a 720 x 1600, en `app/build/capturas`.
 

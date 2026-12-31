@@ -24,6 +24,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // El Galaxy A12 usa Android de 32 bits en varias versiones: se incluyen las dos arquitecturas.
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
@@ -109,5 +110,7 @@ dependencies {
     testImplementation(libs.coroutines.test)
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.test.ext.junit)
+    androidTestImplementation(libs.test.runner)
     debugImplementation(libs.compose.ui.test.manifest)
 }

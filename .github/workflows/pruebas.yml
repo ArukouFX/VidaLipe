@@ -18,7 +18,10 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assemblePrueba
+      - run: ./gradlew :core:test :app:testDebugUnitTest
+      # Por separado: el análisis falla si otra variante se compila al mismo tiempo.
+      - run: ./gradlew :app:lintDebug
+      - run: ./gradlew :app:assemblePrueba
       - uses: actions/upload-artifact@v4
         if: always()
         with:

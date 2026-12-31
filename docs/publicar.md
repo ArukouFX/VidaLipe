@@ -24,7 +24,9 @@ keyPassword=...
 ## 3. Compilar y verificar
 
 ```
-./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+./gradlew :core:test :app:testDebugUnitTest
+./gradlew :app:lintDebug
+./gradlew :app:assembleRelease
 ```
 
 El APK queda en `app/build/outputs/apk/release/app-release.apk`.
